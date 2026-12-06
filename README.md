@@ -1,0 +1,171 @@
+# cais-spec2primitives
+
+This folder contains work for:
+
+- **conference paper: Spec2Primitives: From Product Specifications to Resource Primitives in Manufacturing Systems** — [scope](CONFERENCE_PAPER_SCOPE.md). Venue: IEEE CASE 2027, submission deadline 1 March 2027.
+- **journal paper: Ontology-Guided Agentic AI for Dynamic Primitive Composition in Multi-Agent Manufacturing Systems** — [scope](JOURNAL_PAPER_SCOPE.md). Venue: Advanced Engineering Informatics (AEI), target submission May 2027.
+
+These documents are research scopes. Decisions made on 2026-11-25, 2026-12-04 and 2026-12-06 are recorded below and in each scope. Anything marked proposed or open is still work to investigate. Nothing here describes completed implementation or established results.
+
+## Decisions (2026-11-25)
+
+| Topic | Decision |
+| --- | --- |
+| Titles | As listed above. The journal title was previously "An Ontology-Guided Agentic Framework for Dynamic Primitive Composition in Multi-Agent Manufacturing Systems". Neither title contains "human". |
+| Venues and dates | Conference paper: IEEE CASE 2027, 1 March 2027. Journal paper: Advanced Engineering Informatics (AEI), May 2027. |
+| Basis | Multi-agent is the basis of both papers. |
+| Ontology | Changed on 2026-12-04, replacing the decision of 2026-11-26. The conference paper does not use an OWL ontology. It matches requirements to resources with plain data, written in the exact terms of [spec2primitives_ppr_tbox.owl](references/ontology/spec2primitives_ppr_tbox.owl) and of the Capability–Skill–Service model (Köcher et al. 2023). The journal paper uses the ontology: the same terms move into it, its rules accept or reject, and its benefit is measured against the conference method, which is the baseline without ontology rules. |
+| Size of the conference paper | Minimal. |
+| Manufacturing examples | Conference paper: NIST Task Board #1. Journal paper: NIST Task Board #1 and NIST Task Board #2. |
+| Product name | The product is called by its official name, NIST Task Board #1, not `assembly_board-v1`. The plant model copied from `cais-spade-llm` still uses `assembly_board-v1`. |
+| Human | A human is part of the work, kept minimal. There are no human-subject experiments that need IRB review; only the author acts as the human. Humans can interact with the system in many different ways, and the ontology guardrails those interactions. |
+| Worker coordinator | In the journal paper the human is a worker, represented by a worker coordinator. |
+| Execution evidence | Changed on 2026-12-04 from Gazebo to MuJoCo. Conference paper: a simple MuJoCo simulation of one or two parts on NIST Task Board #1 (tentative). Journal paper: MuJoCo simulation of many parts on NIST Task Board #1 and NIST Task Board #2, with a physical run on NIST Task Board #1 as a bonus if possible. |
+| Code | This folder becomes a new repository, kept as clean as possible, in which the author understands every line. Code is added in small steps that the author reviews (2026-12-04). |
+
+The 1 March 2027 date is the one listed on the IEEE RAS events calendar on 2026-11-25. Confirm the date, the time zone and the page limit on the official CASE 2027 call for papers.
+
+## Decisions (2026-12-04)
+
+| Topic | Decision |
+| --- | --- |
+| Resource primitives | A resource primitive is a single operation of one resource, such as moving the arm or opening the gripper. Pedersen et al. (2016) call this layer device primitives. Each resource supplies its own list; the method does not create resource primitives. The result is an ordered list of resource primitives per part, with the source of every value. Definition and examples: [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md). |
+| UR5e | Four resource primitives: `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`, described in [spec2primitives/resource_primitives/ur5e.json](spec2primitives/resource_primitives/ur5e.json). The gripper is an OnRobot RG2. More may be added later. |
+| Positions | No camera. Where the board and the parts are in the cell comes from MuJoCo's known poses. |
+| Simulator | MuJoCo on Ubuntu 22.04. Gazebo Classic is not used. The benchmark behind this choice was moved out of this repository on 2026-12-06, to `/home/jongh/projects/cais-spec2primitives-sim_benchmark/`; its results are in `results/summary.md` there. |
+| Matching | In both papers a requirement is matched to a resource through capabilities, in the relations of the Capability–Skill–Service model: `requires`, `provides` and `isRealizedBy`. A requirement that no resource can meet is reported with the reason. The conference paper does this with plain data; the journal paper does it with ontology rules. |
+| Starting literature | Pedersen et al. (2016) and Hujo-Lauer et al. (2025). The papers are in `references/literatures/`, listed in its [INDEX.md](references/literatures/INDEX.md). |
+
+## Decisions (2026-12-06)
+
+| Topic | Decision |
+| --- | --- |
+| No nominal functions | In both papers no resource has nominal functions available. Each resource supplies only its resource primitives. The plant model's `functions` are kept apart as a reference result. |
+| xArm 6 | One of the two arms is the xArm 6, because a real-robot implementation may be asked for. Its description file is written from the xArm manuals in `references/resources/robots/`. |
+| How code is added | Claude shows each step's code in the conversation first, with the file it goes into. Claude writes it into the repository only after the author has understood and approved it. |
+
+## Research claims (recorded 2026-11-25)
+
+**Overall.** A manufacturing system can take a product it has not seen before from its specifications to checked compositions of resource primitives, without a hand-written `processPlan` or hand-written functions. LLM agents only propose, an ontology's rules decide, and a worker handles what the rules cannot settle. Nothing is invented or skipped silently.
+
+Each scope states its paper's claim, the evidence for it, and the result that would show it to be wrong.
+
+Neither paper claims that the assembly always succeeds physically, that workers find the system usable, that the system is formally verified, or that it covers manufacturing in general.
+
+## Proposed, not yet confirmed
+
+- **Where the human part goes.** In the conference paper a person submits the order and receives the result and the unresolved requirements; nobody takes part during a run. The worker coordinator and the ontology rules belong to the journal paper.
+- **Where the conference paper stops.** Settled on 2026-12-04: its result is an ordered list of resource primitives per part. Checking a composition with ontology rules, and revising it when conditions change, belong to the journal paper.
+- **Old code as reference only.** New code is written here. The `icra-2027` code in `cais-spade-llm` is looked up, not copied.
+- **Execution.** This repository writes its result to a file. How that file is run in MuJoCo is still to be designed. The old `cais-spade-llm` system ran in Gazebo Classic, which is no longer used.
+- **Case study.** One order for NIST Task Board #1 with a gear, a peg and a nut. In the conference paper the gear and the peg are met, and the nut is reported as unmet because no resource provides threading. In the journal paper a worker provides it, through the worker coordinator.
+- **Coordinates.** A geometry function in the framework computes each pose from inputs that have a source. The LLM does not do the arithmetic. See [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md).
+- **Resources in the conference paper.** The UR5e only, unless a list of resource primitives is written for the xArm 6.
+- **Challenges and contributions.** Each scope lists the proposed ones for its paper.
+
+## Relationship between the papers
+
+The proposed focus of **Spec2Primitives: From Product Specifications to Resource Primitives in Manufacturing Systems** is how product specifications lead to resource primitives, including the resource information needed to support that derivation.
+
+The proposed focus of **Ontology-Guided Agentic AI for Dynamic Primitive Composition in Multi-Agent Manufacturing Systems** is how an ontology guides agents in composing primitives and revising a composition when relevant conditions change.
+
+Decided on 2026-12-04: the journal paper reuses the conference paper's resource primitives and its matching terms, and uses the conference method as its baseline without ontology rules. Stated by the author on 2026-12-06: the ontology is what separates the two papers. The `User` agent and its terminal interface are in both. The journal paper needs its own questions and evidence concerning ontology guidance, agent interaction, and dynamic primitive composition.
+
+| | Conference paper | Journal paper |
+| --- | --- | --- |
+| Question | Which resource primitives does this product need? | Is a composition valid, and still valid after a change? |
+| How requirements are matched | Plain data | Ontology rules |
+| When | Before a run | During a run as well |
+| A requirement no robot can meet | Reported as unmet, with the reason | Assigned to a worker when the worker provides it |
+
+Both papers are multi-agent (decided 2026-11-25). The journal paper's own contribution therefore rests on ontology guidance and on revising a composition when conditions change. The journal paper is planned for submission while the conference paper is still under review, so the two contributions must stay distinct and the conference submission must be disclosed to the journal.
+
+## Terminology
+
+- Do not canonicalize, normalize, generalize, or rename any terms.
+- Do not replace specific names with generic labels.
+- Do not introduce new abstractions, categories, or standardized forms.
+- Keep all identifiers, variable names, and domain-specific wording exactly as provided.
+- If a term is ambiguous or inconsistent, leave it unchanged instead of correcting it.
+- Treat all tokens (actions, resources, states, predicates) as fixed symbols in a formal system.
+
+The scope documents do not establish an ontology, agent names, action names, resource names, states, predicates, or a specification format. Add those only from explicitly supplied definitions or later project decisions, preserving their exact wording.
+
+These terms are to be used exactly: worker, worker coordinator, virtual supervisor, intelligent product, product controller, and customer/manufacturer. Their source is recorded in `private/`, which is not in git. The worker coordinator is decided for the journal paper (2026-11-25). Which of the other terms name agents in this project is still open.
+
+## File map
+
+Agreed on 2026-12-06. It follows the layout of `cais-spade-llm`, with the same folder, file and class names, but each file starts small. What the running framework reads is inside `spec2primitives/`, as in the old package; what only serves the papers is in `references/` (decided 2026-12-06). Every file in the map was created on 2026-12-06 as a placeholder with no code. Each Python file holds one comment line saying what goes into it and in which code step; each new JSON file holds `{}`. The code is added in its code step, shown in the conversation first and written only after the author approves it.
+
+```
+cais-spec2primitives/
+├── README.md, CONFERENCE_PAPER_SCOPE.md,
+│   JOURNAL_PAPER_SCOPE.md, RESOURCE_PRIMITIVES.md   the research scopes
+├── requirements.txt                       code step 1: the Python packages
+├── spec2primitives/                       CODE
+│   ├── __init__.py                        code step 1
+│   ├── __main__.py                        code step 1: starts SPADE and the agents
+│   ├── agent_creator.py                   code step 4: agent initialization
+│   ├── agents/
+│   │   ├── shared_information/
+│   │   │   ├── llm_agent.py               code step 1: LlmAgent, the SPADE agent the others build on
+│   │   │   └── user.py                    code step 5: User, the human operator's agent
+│   │   ├── intelligent_product/
+│   │   │   └── product_agent.py           code step 3: ProductAgent, holds the product's manuals
+│   │   └── resource_agent/
+│   │       ├── resource_agent.py          code step 2: ResourceAgent, holds one resource's primitives
+│   │       └── robot_agent.py             code step 2: RobotAgent, a ResourceAgent that is a robot arm
+│   ├── ui/
+│   │   └── terminal.py                    code step 5: the operator types requests and reads replies
+│   ├── initialization/                    SETUP DATA: which agents exist
+│   │   ├── products/
+│   │   │   └── nist_task_board_1.json     code step 3
+│   │   └── resources/
+│   │       ├── robot_ur5e.json            code step 2
+│   │       └── robot_xarm6.json           after resource_primitives/xarm6.json is written
+│   ├── resource_primitives/               DATA: what each resource can do; read by the resource agents
+│   │   ├── ur5e.json                      exists
+│   │   └── xarm6.json                     to write, from the xArm manuals
+│   └── specification/                     DATA: the product specifications (old folder name)
+│       └── products/                      read by the product agent
+│           ├── NIST_assembly_instructions.pdf
+│           └── cad/                       the NIST CAD files; to be added by the author; the source of part dimensions
+├── references/                            FOR THE PAPERS ONLY: never read by the code; see references/README.md
+│   ├── products/                          the order with the hand-written processPlan: the reference result
+│   ├── resources/                         robot, printer and material manuals; the source of resource_primitives/
+│   ├── plant_models/                      the old plant model; its functions are a reference result
+│   ├── ontology/                          the PPR ontology; moves into spec2primitives/ when the journal code uses it
+│   └── literatures/                       papers, listed in INDEX.md
+├── private/                               CONFIDENTIAL: listed in .gitignore, never in any repository
+└── tests/                                 one test file per code file, added with it
+```
+
+| Code step | Files | What can be run afterwards |
+| --- | --- | --- |
+| 1 | `requirements.txt`, `.venv/`, `__init__.py`, `__main__.py`, `llm_agent.py` | One agent starts and reports "ready". |
+| 2 | `resource_agent.py`, `robot_agent.py`, `robot_ur5e.json` | The UR5e's agent starts and lists its four primitives. |
+| 3 | `product_agent.py`, `nist_task_board_1.json` | The product agent starts. |
+| 4 | `agent_creator.py` | All agents are created from `initialization/` and start together. |
+| 5 | `user.py`, `ui/terminal.py` | The operator types a request and reads the agents' replies. |
+
+Not in the map yet: the journal paper's ontology code and worker coordinator, the MuJoCo and real-robot controllers, and the LLM prompts. `nist_task_board_1.json` is a proposed file name.
+
+## Starting work
+
+1. Define what resource primitives means for NIST Task Board #1, using the intended project wording and two or three examples. Done on 2026-12-04: [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md).
+2. Supply a description of each resource primitive: what it needs and what it does. The plant model lists names only. Drafted for the UR5e on 2026-12-04: [spec2primitives/resource_primitives/ur5e.json](spec2primitives/resource_primitives/ur5e.json).
+3. Work a gear, a peg and a nut from NIST Task Board #1 by hand. Record every fact needed and the passage it came from, or that it is missing.
+4. Resolve the remaining open decisions in the conference scope, then write the first code.
+5. Identify the changes that require dynamic primitive composition for the journal paper.
+
+Proposed checkpoints for the conference paper:
+
+| By | Done |
+| --- | --- |
+| 12 December 2026 | Open decisions resolved; one example worked by hand |
+| 10 January 2027 | Code reproduces that example end to end |
+| 31 January 2027 | All examples and one comparison have been run |
+| 7 February 2027 | The MuJoCo simulation runs, or it is dropped |
+| 1 March 2027 | Submission |
+
+Keep paper drafts, implementation, and experimental evidence distinguishable as the folder develops. The venues, deadlines, manufacturing examples and simulation environment are selected above. No implementation or evaluation results exist yet.

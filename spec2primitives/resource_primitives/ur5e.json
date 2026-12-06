@@ -1,0 +1,129 @@
+{
+  "resource": "ur5e",
+  "applies_to": ["ur5e-1", "ur5e-2", "ur5e-3", "ur5e-4"],
+  "status": "Draft for review, 2026-12-04. Every value names its source. 'missing' marks information that no supplied source gives.",
+
+  "sources": {
+    "manual": "references/resources/robots/ur5e-user-manual.pdf",
+    "plant": "references/plant_models/recovery_framework_gazebo.json",
+    "icra_controller": "cais-spade-llm, branch icra-2027, cais_spade_llm/resources/robot/gazebo_pick_place_controller.py",
+    "icra_manifest": "cais-spade-llm, branch icra-2027, cais_spade_llm/initialization/resources/robot_ur5e.json"
+  },
+
+  "facts": {
+    "joint_names": {
+      "value": ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"],
+      "source": "plant: robots[0].initial_joint_positions"
+    },
+    "joint_range": {
+      "value": "±360° for all joints",
+      "source": "manual: Section 2.1 Technical Specifications UR5e, PDF page 16",
+      "note": "The same table also says 'Unlimited rotation of tool flange, ±360 ° for all other joints'."
+    },
+    "joint_speed": {
+      "value": "Max 180°/s",
+      "source": "manual: Section 2.1, PDF page 16"
+    },
+    "tool_speed": {
+      "value": "Approx. 1 m/s",
+      "source": "manual: Section 2.1, PDF page 16"
+    },
+    "reach": {
+      "value": "850 mm",
+      "source": "manual: Section 2.1, PDF page 16"
+    },
+    "maximum_payload": {
+      "value": "5 kg",
+      "source": "manual: Section 2.1, PDF page 16"
+    },
+    "frame": {
+      "value": "world",
+      "source": "icra_manifest: gazebo.controller.move_group.frame_id"
+    },
+    "controlled_point": {
+      "value": "ur5e_tool0 (the tool flange)",
+      "source": "icra_manifest: gazebo.controller.move_group.ee_link"
+    },
+    "tcp_offset": {
+      "value": "missing",
+      "note": "Distance from the tool flange to the point between the fingertips. Needed to turn a part position into a flange position."
+    },
+    "gripper": {
+      "value": "OnRobot RG2",
+      "source": "author, 2026-12-04; the plant agrees (safety_preparation.resources.ur5e-1.gripper.joint is ur5e_1_rg2_finger_width)",
+      "note": "references/resources/robots/ur5e-gripper.pdf describes a Robotiq Hand-E, which is not the gripper on the UR5e. There is no RG2 document in references/ yet."
+    },
+    "gripper_open_width_m": {
+      "value": 0.11,
+      "source": "plant: safety_preparation.resources.ur5e-1.gripper.open"
+    },
+    "gripper_closed_width_m": {
+      "value": 0.02,
+      "source": "plant: safety_preparation.resources.ur5e-1.gripper.closed"
+    },
+    "gripper_force": {
+      "value": "missing"
+    },
+    "named_poses": {
+      "value": "missing",
+      "note": "Joint configurations such as 'home', given to move_joints. icra_manifest has only 'home' (gazebo.named_positions), for the old ICRA table cell. The MuJoCo cell has none yet."
+    }
+  },
+
+  "primitives": [
+    {
+      "name": "move_joints",
+      "does": "Moves all six joints to the given angles.",
+      "parameters": [
+        {"name": "positions", "type": "list of 6 numbers", "unit": "rad", "meaning": "Joint angles, in the order of facts.joint_names. For a stored configuration, the values from facts.named_poses.", "source": "icra_controller: line 4106, move_joints(positions: list[float], duration_sec: float = 2.0)"}
+      ],
+      "needs": [],
+      "changes": ["The six joint angles equal positions."],
+      "limits": [
+        "Each angle within facts.joint_range.",
+        "No joint faster than facts.joint_speed."
+      ]
+    },
+    {
+      "name": "move_cartesian",
+      "does": "Moves the tool flange to the given position and orientation.",
+      "parameters": [
+        {"name": "x", "type": "number", "unit": "m", "meaning": "Position of facts.controlled_point in facts.frame.", "source": "icra_controller: line 3124, docstring 'Controlled end-effector X in metres in the configured planning frame'"},
+        {"name": "y", "type": "number", "unit": "m", "meaning": "As x.", "source": "icra_controller: line 3124"},
+        {"name": "z", "type": "number", "unit": "m", "meaning": "As x.", "source": "icra_controller: line 3124"},
+        {"name": "qx", "type": "number", "unit": null, "meaning": "Orientation of the flange as a quaternion (qx, qy, qz, qw), in facts.frame.", "source": "icra_controller: line 3124"},
+        {"name": "qy", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"},
+        {"name": "qz", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"},
+        {"name": "qw", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"}
+      ],
+      "needs": [],
+      "changes": ["facts.controlled_point is at (x, y, z), with orientation (qx, qy, qz, qw)."],
+      "limits": [
+        "(x, y, z) within facts.reach of the robot base.",
+        "Tool no faster than facts.tool_speed."
+      ]
+    },
+    {
+      "name": "open_gripper",
+      "does": "Opens the gripper fully.",
+      "parameters": [],
+      "needs": [],
+      "changes": ["The finger width is facts.gripper_open_width_m. A part held by the gripper is no longer held."],
+      "limits": []
+    },
+    {
+      "name": "close_gripper",
+      "does": "Closes the gripper until it meets a part, or until it is fully closed.",
+      "parameters": [],
+      "needs": [],
+      "changes": [
+        "If a part is between the fingers, the fingers stop on it and the part is held (not yet tested in MuJoCo).",
+        "Otherwise the finger width is facts.gripper_closed_width_m.",
+        "The force on the part: missing (facts.gripper_force)."
+      ],
+      "limits": []
+    }
+  ],
+
+  "changes_from_the_old_code": "Decided 2026-12-04. move_to_named_pose, move_relative and rotate_joint are left out; they may be added later. The optional speed and duration_sec parameters are dropped, so the robot uses its own defaults. The orientation of move_cartesian is required. close_gripper has no width parameter."
+}

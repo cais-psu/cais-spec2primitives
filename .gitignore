@@ -1,0 +1,14 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Personal editor settings
+.vscode/
+
+# Confidential: never in any repository
+private/
+
+# Copyrighted papers and manuals; their sources are listed in
+# references/README.md and references/literatures/INDEX.md
+*.pdf
