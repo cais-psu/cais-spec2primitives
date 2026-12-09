@@ -16,9 +16,9 @@
       "source": "plant: robots[0].initial_joint_positions"
     },
     "joint_range": {
-      "value": "±360° for all joints",
-      "source": "manual: Section 2.1 Technical Specifications UR5e, PDF page 16",
-      "note": "The same table also says 'Unlimited rotation of tool flange, ±360 ° for all other joints'."
+      "value": ["±360°", "±360°", "±360°", "±360°", "±360°", "±360°"],
+      "source": "manual: Section 2.1 Technical Specifications UR5e, PDF page 16, '±360° for all joints'",
+      "note": "In the order of joint_names. The same table also says 'Unlimited rotation of tool flange, ±360 ° for all other joints'. Written as a list on 2026-12-06, so that it has the same form as the xArm 6's."
     },
     "joint_speed": {
       "value": "Max 180°/s",
@@ -80,18 +80,18 @@
       "needs": [],
       "changes": ["The six joint angles equal positions."],
       "limits": [
-        "Each angle within facts.joint_range.",
+        "Each angle within its entry in facts.joint_range.",
         "No joint faster than facts.joint_speed."
       ]
     },
     {
       "name": "move_cartesian",
-      "does": "Moves the tool flange to the given position and orientation.",
+      "does": "Moves facts.controlled_point to the given position and orientation.",
       "parameters": [
         {"name": "x", "type": "number", "unit": "m", "meaning": "Position of facts.controlled_point in facts.frame.", "source": "icra_controller: line 3124, docstring 'Controlled end-effector X in metres in the configured planning frame'"},
         {"name": "y", "type": "number", "unit": "m", "meaning": "As x.", "source": "icra_controller: line 3124"},
         {"name": "z", "type": "number", "unit": "m", "meaning": "As x.", "source": "icra_controller: line 3124"},
-        {"name": "qx", "type": "number", "unit": null, "meaning": "Orientation of the flange as a quaternion (qx, qy, qz, qw), in facts.frame.", "source": "icra_controller: line 3124"},
+        {"name": "qx", "type": "number", "unit": null, "meaning": "Orientation of facts.controlled_point as a quaternion (qx, qy, qz, qw), in facts.frame.", "source": "icra_controller: line 3124"},
         {"name": "qy", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"},
         {"name": "qz", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"},
         {"name": "qw", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"}

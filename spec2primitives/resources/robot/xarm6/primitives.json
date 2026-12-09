@@ -1,0 +1,133 @@
+{
+  "resource": "xarm6",
+  "applies_to": ["xarm6"],
+  "status": "Draft for review, 2026-12-06. Every value names its source. 'missing' marks information that no supplied source gives.",
+
+  "sources": {
+    "manual": "references/resources/robots/xArm-user-manual.pdf",
+    "gripper_page": "references/resources/robots/xArm-gripper.pdf",
+    "icra_controller": "cais-spade-llm, branch icra-2027, cais_spade_llm/resources/robot/gazebo_pick_place_controller.py",
+    "icra_manifest": "cais-spade-llm, branch icra-2027, cais_spade_llm/initialization/resources/robot_xarm6.json"
+  },
+
+  "facts": {
+    "joint_names": {
+      "value": ["xarm6_joint1", "xarm6_joint2", "xarm6_joint3", "xarm6_joint4", "xarm6_joint5", "xarm6_joint6"],
+      "source": "icra_controller: line 7192, XARM6_JOINT_NAMES",
+      "note": "The manual numbers them Joint 1 to Joint 6 (Table 1.1, PDF page 11)."
+    },
+    "joint_range": {
+      "value": ["±360°", "-118°~120°", "-225°~11°", "±360°", "-97°~180°", "±360°"],
+      "source": "manual: Table 1.1 'Working range of each joint of the robotic arm', column xArm 6, PDF page 11; the same values in Appendix 2, '1.3 xArm 6 Specifications', PDF page 220",
+      "note": "In the order of joint_names. Unlike the UR5e, joints 2, 3 and 5 cannot turn fully."
+    },
+    "joint_speed": {
+      "value": "Max 180°/s",
+      "source": "manual: Table 1.1, PDF page 11; Appendix 2, 'Maximum Joint Speed 180 °/s', PDF page 217"
+    },
+    "tool_speed": {
+      "value": "Max 1 m/s",
+      "source": "manual: Appendix 2, 'Max Speed of End-effector 1 m/s', PDF page 217"
+    },
+    "reach": {
+      "value": "700 mm",
+      "source": "manual: Appendix 2, 'Reach 700 mm', PDF page 217"
+    },
+    "maximum_payload": {
+      "value": "5 kg",
+      "source": "manual: Appendix 2, '1.3 xArm 6 Specifications', PDF page 220"
+    },
+    "frame": {
+      "value": "world",
+      "source": "icra_manifest: gazebo.controller.move_group.frame_id",
+      "note": "On the real robot, the SDK's set_position uses the base coordinate system, which is based on the mounting base of the arm (manual: PDF page 9)."
+    },
+    "controlled_point": {
+      "value": "xarm6_link_eef",
+      "source": "icra_manifest: gazebo.controller.move_group.ee_link",
+      "note": "icra_manifest also names a tcp_link, xarm6_link_tcp. The manual says that if no TCP offset is set, the tool coordinate system is at the flange centre (PDF pages 9 and 10)."
+    },
+    "tcp_offset": {
+      "value": "missing",
+      "note": "Distance from the controlled point to the point between the fingertips. Neither the manual nor gripper_page gives it for the xArm Gripper."
+    },
+    "gripper": {
+      "value": "UFACTORY xArm Gripper",
+      "source": "author, 2026-12-06: the lab's xArm 6 has this gripper; gripper_page: title, PDF page 1; icra_manifest: gazebo.controller.gripper.topic is /xarm6_xarm_gripper_traj_controller/joint_trajectory"
+    },
+    "gripper_open_width_m": {
+      "value": 0.085,
+      "source": "icra_manifest: gazebo.controller.gripper.open_width_mm (85.0)",
+      "note": "The sources disagree: the manual gives 'Working Range 84 mm' (Appendix 2, PDF page 218); gripper_page gives 'up to 86 mm stroke' (PDF pages 2 and 3)."
+    },
+    "gripper_closed_width_m": {
+      "value": "missing",
+      "note": "The manual gives the command range -10 to 850, not a width (PDF page 63). icra_manifest gives a joint value for closed (gazebo.controller.gripper.close is 0.85), not a width."
+    },
+    "gripper_force": {
+      "value": "Max 30 N",
+      "source": "manual: Appendix 2, 'Maximum Clamping Force 30 N', PDF page 218; gripper_page: 'Maximum Gripping Force: 30 N', PDF page 4"
+    },
+    "named_poses": {
+      "value": "missing",
+      "note": "Joint configurations such as 'home', given to move_joints. icra_manifest has only 'home' (gazebo.named_positions), for the old ICRA cell. The MuJoCo cell has none yet."
+    }
+  },
+
+  "primitives": [
+    {
+      "name": "move_joints",
+      "does": "Moves all six joints to the given angles.",
+      "parameters": [
+        {"name": "positions", "type": "list of 6 numbers", "unit": "rad", "meaning": "Joint angles, in the order of facts.joint_names. For a stored configuration, the values from facts.named_poses.", "source": "icra_controller: line 4106, move_joints(positions: list[float], duration_sec: float = 2.0); XArm6GazeboController (line 7227) inherits it"}
+      ],
+      "needs": [],
+      "changes": ["The six joint angles equal positions."],
+      "limits": [
+        "Each angle within its entry in facts.joint_range.",
+        "No joint faster than facts.joint_speed."
+      ]
+    },
+    {
+      "name": "move_cartesian",
+      "does": "Moves facts.controlled_point to the given position and orientation.",
+      "parameters": [
+        {"name": "x", "type": "number", "unit": "m", "meaning": "Position of facts.controlled_point in facts.frame.", "source": "icra_controller: line 3124, docstring 'Controlled end-effector X in metres in the configured planning frame'; XArm6GazeboController (line 7227) inherits it"},
+        {"name": "y", "type": "number", "unit": "m", "meaning": "As x.", "source": "icra_controller: line 3124"},
+        {"name": "z", "type": "number", "unit": "m", "meaning": "As x.", "source": "icra_controller: line 3124"},
+        {"name": "qx", "type": "number", "unit": null, "meaning": "Orientation of facts.controlled_point as a quaternion (qx, qy, qz, qw), in facts.frame.", "source": "icra_controller: line 3124"},
+        {"name": "qy", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"},
+        {"name": "qz", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"},
+        {"name": "qw", "type": "number", "unit": null, "meaning": "As qx.", "source": "icra_controller: line 3124"}
+      ],
+      "needs": [],
+      "changes": ["facts.controlled_point is at (x, y, z), with orientation (qx, qy, qz, qw)."],
+      "limits": [
+        "(x, y, z) within facts.reach of the robot base.",
+        "Tool no faster than facts.tool_speed."
+      ]
+    },
+    {
+      "name": "open_gripper",
+      "does": "Opens the gripper fully.",
+      "parameters": [],
+      "needs": [],
+      "changes": ["The finger width is facts.gripper_open_width_m. A part held by the gripper is no longer held."],
+      "limits": []
+    },
+    {
+      "name": "close_gripper",
+      "does": "Closes the gripper until it meets a part, or until it is fully closed.",
+      "parameters": [],
+      "needs": [],
+      "changes": [
+        "If a part is between the fingers, the fingers stop on it and the part is held (not yet tested in MuJoCo).",
+        "Otherwise the finger width is facts.gripper_closed_width_m (missing).",
+        "The force on the part is at most facts.gripper_force."
+      ],
+      "limits": []
+    }
+  ],
+
+  "changes_from_the_old_code": "Proposed 2026-12-06, following the UR5e's choices decided 2026-12-04. The xArm 6 has the same four primitives as the UR5e, because in the old code XArm6GazeboController inherits them from GazeboPickPlaceController. move_to_named_pose, move_relative and rotate_joint are left out. The optional speed and duration_sec parameters are dropped. The orientation of move_cartesian is required. close_gripper has no width parameter."
+}

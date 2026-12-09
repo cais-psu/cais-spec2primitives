@@ -1,1 +1,2 @@
-# Code step 1: the Python packages this framework needs.
+spade==4.1.4
+nicegui==3.19.0

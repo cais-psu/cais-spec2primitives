@@ -30,7 +30,7 @@ The 1 March 2027 date is the one listed on the IEEE RAS events calendar on 2026-
 | Topic | Decision |
 | --- | --- |
 | Resource primitives | A resource primitive is a single operation of one resource, such as moving the arm or opening the gripper. Pedersen et al. (2016) call this layer device primitives. Each resource supplies its own list; the method does not create resource primitives. The result is an ordered list of resource primitives per part, with the source of every value. Definition and examples: [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md). |
-| UR5e | Four resource primitives: `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`, described in [spec2primitives/resource_primitives/ur5e.json](spec2primitives/resource_primitives/ur5e.json). The gripper is an OnRobot RG2. More may be added later. |
+| UR5e | Four resource primitives: `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`, described in [spec2primitives/resources/robot/ur5e/primitives.json](spec2primitives/resources/robot/ur5e/primitives.json). The gripper is an OnRobot RG2. More may be added later. |
 | Positions | No camera. Where the board and the parts are in the cell comes from MuJoCo's known poses. |
 | Simulator | MuJoCo on Ubuntu 22.04. Gazebo Classic is not used. The benchmark behind this choice was moved out of this repository on 2026-12-06, to `/home/jongh/projects/cais-spec2primitives-sim_benchmark/`; its results are in `results/summary.md` there. |
 | Matching | In both papers a requirement is matched to a resource through capabilities, in the relations of the Capability–Skill–Service model: `requires`, `provides` and `isRealizedBy`. A requirement that no resource can meet is reported with the reason. The conference paper does this with plain data; the journal paper does it with ontology rules. |
@@ -43,6 +43,7 @@ The 1 March 2027 date is the one listed on the IEEE RAS events calendar on 2026-
 | No nominal functions | In both papers no resource has nominal functions available. Each resource supplies only its resource primitives. The plant model's `functions` are kept apart as a reference result. |
 | xArm 6 | One of the two arms is the xArm 6, because a real-robot implementation may be asked for. Its description file is written from the xArm manuals in `references/resources/robots/`. |
 | How code is added | Claude shows each step's code in the conversation first, with the file it goes into. Claude writes it into the repository only after the author has understood and approved it. |
+| User interface | The operator talks to the agents through a chat page in the browser, built with NiceGUI as the old `cais-spade-llm` UI was, typing on the keyboard for now. This replaces the terminal planned earlier the same day. The page calls the `User` agent directly, in the same event loop as the agents, so no bridge file is needed; a test on 2026-12-06 in a separate environment (NiceGUI 3.19.0, SPADE 4.1.4) ran the page, the XMPP server and the agents in one loop and exchanged messages. Plans for voice, automatic choice of agent and a MuJoCo button are under "Plans for later" below. |
 
 ## Research claims (recorded 2026-11-25)
 
@@ -60,7 +61,7 @@ Neither paper claims that the assembly always succeeds physically, that workers 
 - **Execution.** This repository writes its result to a file. How that file is run in MuJoCo is still to be designed. The old `cais-spade-llm` system ran in Gazebo Classic, which is no longer used.
 - **Case study.** One order for NIST Task Board #1 with a gear, a peg and a nut. In the conference paper the gear and the peg are met, and the nut is reported as unmet because no resource provides threading. In the journal paper a worker provides it, through the worker coordinator.
 - **Coordinates.** A geometry function in the framework computes each pose from inputs that have a source. The LLM does not do the arithmetic. See [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md).
-- **Resources in the conference paper.** The UR5e only, unless a list of resource primitives is written for the xArm 6.
+- **Resources in the conference paper.** The UR5e only, unless a list of resource primitives is written for the xArm 6. A list was drafted on 2026-12-06 in [spec2primitives/resources/robot/xarm6/primitives.json](spec2primitives/resources/robot/xarm6/primitives.json), with the UR5e's four primitive names. The author confirmed on 2026-12-06 that the lab's xArm 6 has the UFACTORY xArm Gripper. Still open there: the open width (84, 85 or 86 mm by source), the closed width, the TCP offset and the named poses.
 - **Challenges and contributions.** Each scope lists the proposed ones for its paper.
 
 ## Relationship between the papers
@@ -69,7 +70,7 @@ The proposed focus of **Spec2Primitives: From Product Specifications to Resource
 
 The proposed focus of **Ontology-Guided Agentic AI for Dynamic Primitive Composition in Multi-Agent Manufacturing Systems** is how an ontology guides agents in composing primitives and revising a composition when relevant conditions change.
 
-Decided on 2026-12-04: the journal paper reuses the conference paper's resource primitives and its matching terms, and uses the conference method as its baseline without ontology rules. Stated by the author on 2026-12-06: the ontology is what separates the two papers. The `User` agent and its terminal interface are in both. The journal paper needs its own questions and evidence concerning ontology guidance, agent interaction, and dynamic primitive composition.
+Decided on 2026-12-04: the journal paper reuses the conference paper's resource primitives and its matching terms, and uses the conference method as its baseline without ontology rules. Stated by the author on 2026-12-06: the ontology is what separates the two papers. The `User` agent and its chat page are in both (a browser page, changed from a terminal on 2026-12-06). The journal paper needs its own questions and evidence concerning ontology guidance, agent interaction, and dynamic primitive composition.
 
 | | Conference paper | Journal paper |
 | --- | --- | --- |
@@ -97,63 +98,97 @@ These terms are to be used exactly: worker, worker coordinator, virtual supervis
 
 Agreed on 2026-12-06. It follows the layout of `cais-spade-llm`, with the same folder, file and class names, but each file starts small. What the running framework reads is inside `spec2primitives/`, as in the old package; what only serves the papers is in `references/` (decided 2026-12-06). Every file in the map was created on 2026-12-06 as a placeholder with no code. Each Python file holds one comment line saying what goes into it and in which code step; each new JSON file holds `{}`. The code is added in its code step, shown in the conversation first and written only after the author approves it.
 
+Changed on 2026-12-06 at the author's request: each resource now has its own folder under `resources/`, holding its primitives and, in a later step, its controllers, as `cais_spade_llm/resources/robot/` held the robot primitives and the Gazebo and hardware controllers. The product's files moved to `products/`. `initialization/` keeps only which agents start. `resource_primitives/` and `specification/` were removed after the moves.
+
 ```
 cais-spec2primitives/
 ├── README.md, CONFERENCE_PAPER_SCOPE.md,
 │   JOURNAL_PAPER_SCOPE.md, RESOURCE_PRIMITIVES.md   the research scopes
-├── requirements.txt                       code step 1: the Python packages
+├── requirements.txt                       code step 1: the Python packages; code step 5b added nicegui
 ├── spec2primitives/                       CODE
 │   ├── __init__.py                        code step 1
-│   ├── __main__.py                        code step 1: starts SPADE and the agents
+│   ├── __main__.py                        code step 1: the entry file (python -m spec2primitives);
+│   │                                      from code step 5a it only calls ui_main.py, as in the old package
+│   ├── ui_main.py                         code step 5a: starts the XMPP server and the agents;
+│   │                                      5b: NiceGUI starts, then the XMPP server and the agents in its loop
 │   ├── agent_creator.py                   code step 4: agent initialization
 │   ├── agents/
 │   │   ├── shared_information/
-│   │   │   ├── llm_agent.py               code step 1: LlmAgent, the SPADE agent the others build on
-│   │   │   └── user.py                    code step 5: User, the human operator's agent
+│   │   │   ├── llm_agent.py               code step 1: LlmAgent, the SPADE agent the others build on;
+│   │   │   │                              5c: answers "chat" with "chat_reply"; later: the one place the LLM is called
+│   │   │   └── user.py                    code step 5a: User, the human operator's agent; 5c: say() and chat_log
 │   │   ├── intelligent_product/
 │   │   │   └── product_agent.py           code step 3: ProductAgent, holds the product's manuals
 │   │   └── resource_agent/
 │   │       ├── resource_agent.py          code step 2: ResourceAgent, holds one resource's primitives
 │   │       └── robot_agent.py             code step 2: RobotAgent, a ResourceAgent that is a robot arm
 │   ├── ui/
-│   │   └── terminal.py                    code step 5: the operator types requests and reads replies
-│   ├── initialization/                    SETUP DATA: which agents exist
+│   │   ├── app.py                         code step 5b: the page, as in the old ui/app.py; 5d: adds the chat panel
+│   │   └── components/
+│   │       ├── agent_chat.py              code step 5d: the chat panel; pick an agent, type, read the replies, as the old agent_chat.py;
+│   │       │                              later: an "auto" choice (plan)
+│   │       ├── voice.py                   later: speech in and out through ElevenLabs (plan)
+│   │       └── simulation_controls.py     later: the MuJoCo start button, the old file name (plan)
+│   ├── initialization/                    AGENT SETUP ONLY: which agents start
 │   │   ├── products/
 │   │   │   └── nist_task_board_1.json     code step 3
 │   │   └── resources/
-│   │       ├── robot_ur5e.json            code step 2
-│   │       └── robot_xarm6.json           after resource_primitives/xarm6.json is written
-│   ├── resource_primitives/               DATA: what each resource can do; read by the resource agents
-│   │   ├── ur5e.json                      exists
-│   │   └── xarm6.json                     to write, from the xArm manuals
-│   └── specification/                     DATA: the product specifications (old folder name)
-│       └── products/                      read by the product agent
+│   │       ├── robot_ur5e.json            code step 2: name, jid, password, path to its primitives
+│   │       └── robot_xarm6.json           code step 2b
+│   ├── resources/                         DATA AND CONTROLLERS: one folder per resource, as in the old resources/robot/
+│   │   └── robot/
+│   │       ├── ur5e/
+│   │       │   ├── primitives.json        what the UR5e can do; read by its agent
+│   │       │   ├── mujoco_controller.py   later step: runs the primitives in MuJoCo (name provisional)
+│   │       │   └── hardware_controller.py later step: runs them on the real UR5e through the RTDE server (name provisional)
+│   │       ├── xarm6/
+│   │       │   ├── primitives.json        code step 2b: written from the xArm manuals
+│   │       │   ├── mujoco_controller.py   later step (name provisional)
+│   │       │   └── hardware_controller.py later step: the real xArm 6 through UFACTORY's xArm Python SDK (name provisional)
+│   │       └── kmr/                       later: the KMR, with its own primitives.json and controllers (plan)
+│   └── products/                          DATA: one folder per product; read by the product agent; no controller
+│       └── nist_task_board_1/
 │           ├── NIST_assembly_instructions.pdf
 │           └── cad/                       the NIST CAD files; to be added by the author; the source of part dimensions
 ├── references/                            FOR THE PAPERS ONLY: never read by the code; see references/README.md
 │   ├── products/                          the order with the hand-written processPlan: the reference result
-│   ├── resources/                         robot, printer and material manuals; the source of resource_primitives/
+│   ├── resources/                         robot, printer and material manuals; the source of each primitives.json
 │   ├── plant_models/                      the old plant model; its functions are a reference result
 │   ├── ontology/                          the PPR ontology; moves into spec2primitives/ when the journal code uses it
 │   └── literatures/                       papers, listed in INDEX.md
 ├── private/                               CONFIDENTIAL: listed in .gitignore, never in any repository
-└── tests/                                 one test file per code file, added with it
+└── tests/                                 added when a step has logic worth checking, such as the plain checks
+    └── check_chat.py                      code step 5c: every agent answers a chat message (python -m tests.check_chat)
 ```
 
 | Code step | Files | What can be run afterwards |
 | --- | --- | --- |
-| 1 | `requirements.txt`, `.venv/`, `__init__.py`, `__main__.py`, `llm_agent.py` | One agent starts and reports "ready". |
-| 2 | `resource_agent.py`, `robot_agent.py`, `robot_ur5e.json` | The UR5e's agent starts and lists its four primitives. |
-| 3 | `product_agent.py`, `nist_task_board_1.json` | The product agent starts. |
-| 4 | `agent_creator.py` | All agents are created from `initialization/` and start together. |
-| 5 | `user.py`, `ui/terminal.py` | The operator types a request and reads the agents' replies. |
+| 1 (done 2026-12-06) | `requirements.txt`, `.venv/`, `__init__.py`, `__main__.py`, `llm_agent.py` | One agent starts and reports "ready". |
+| 2 (done 2026-12-06) | `resource_agent.py`, `robot_agent.py`, `robot_ur5e.json`; `__main__.py` starts the UR5e's agent | The UR5e's agent starts and lists its four primitives. |
+| 2b (done 2026-12-06) | `resources/robot/xarm6/primitives.json`, `robot_xarm6.json`; `__main__.py` starts both robots' agents until code step 4. The agent classes do not change. The UR5e's `joint_range` became a list of six, and its `move_cartesian` refers to `facts.controlled_point`, so both files have the same form. | Both robots' agents start and list their primitives. |
+| 3 (done 2026-12-06) | `product_agent.py`, `nist_task_board_1.json` (it points to the product's folder); `__main__.py` also starts the product agent until code step 4 | The product agent starts and lists its manuals and CAD files. |
+| 4 (done 2026-12-06) | `agent_creator.py`, with `get_init_files`, `create_resource_agents` and `create_product_agents` as in the old package; `__main__.py` no longer names any agent. An unknown `"type"` stops the program; the old code printed a warning and skipped the agent. | All agents are created from `initialization/` and start together. Removing `robot_xarm6.json` removes the xArm 6's agent with no code change. |
+| 5a (done 2026-12-06) | `user.py`, `ui_main.py`, `create_user()` in `agent_creator.py`; `__main__.py` becomes one call to `ui_main.main()`, as in the old package | The User agent starts with the others. No messages yet. |
+| 5b (done 2026-12-07) | `ui_main.py` starts NiceGUI, and in its loop the XMPP server and the agents; `ui/app.py`; `nicegui` in `requirements.txt`; the `ui/terminal.py` placeholder is removed. The XMPP server takes over Ctrl+C when it starts, so `ui_main.py` gives it back to NiceGUI. The page listens on 127.0.0.1 only, since NiceGUI's default is every network address. | F5 opens the page in the browser, which lists the running agents. Ctrl+C or Shift+F5 stops the agents and the XMPP server. No messages yet. |
+| 5c (done 2026-12-07) | A `"chat"` inbox in `llm_agent.py` that answers with a `"chat_reply"`, from `describe()` until the LLM is added; `describe()` in `resource_agent.py` and `product_agent.py`; `chat_log`, `say()` and a chat behaviour in `user.py`; `tests/check_chat.py`. A reply has its own type, as in the old code (`plan_safety_check` → `plan_safety_result`), so two agents chatting cannot answer each other's answers forever. `say()` sends through the User's behaviour, since in SPADE 4 only a behaviour can send. Split from the planned code step 5c on 2026-12-07, to keep the steps small. | `.venv/bin/python -m tests.check_chat` sends "Who are you?" to every agent; each replies with its primitives or its files, and the exchange shows in the terminal. Exit code 0 when all reply. |
+| 5d (done 2026-12-07) | `ui/components/agent_chat.py`; `ui/app.py` adds the chat panel. The panel sends through `User.say()` and shows `User.chat_log`, so the page never messages an agent itself. The dropdown fills as the agents start, and the messages are redrawn only when the log grows. | After F5, the operator picks an agent on the page, types, and reads its reply. The reply is still `describe()`, whatever is typed, until the LLM is connected. |
 
-Not in the map yet: the journal paper's ontology code and worker coordinator, the MuJoCo and real-robot controllers, and the LLM prompts. `nist_task_board_1.json` is a proposed file name.
+Not in the map yet: the journal paper's ontology code and worker coordinator, the MuJoCo scene with both arms, the board and the tray, and the LLM prompts. The controllers have places in the map, but their names and contents are decided in their own step. `nist_task_board_1` is a proposed name, for the setup file, the product's folder and the product agent; the old code used `assembly_board-v1`.
+
+## Plans for later (recorded 2026-12-06)
+
+Stated by the author on 2026-12-06 as plans, to be built step by step later, each shown in the conversation before it is written. For now the operator chats by keyboard on the browser page.
+
+- **LLM.** For now OpenAI's GPT 6.2 Terra, as the author asked; its exact API model ID is to be confirmed from OpenAI's model list when the LLM step is built. Later Claude Opus 5.5 (`claude-opus-5-5`). The LLM is called in one place, in `llm_agent.py`, so changing the model changes one setting and no agent. API keys are kept in environment variables, never in git. For the papers: the exact model ID is recorded with every result; each run is repeated, because the same input can give different answers; and a subset is repeated with the second model, to show whether results depend on the LLM. Only manuals and the agents' own data are sent to the LLM, never anything from `private/`.
+- **Voice.** Speech in and out through ElevenLabs (speech-to-text and text-to-speech), in `ui/components/voice.py`. Typing stays available. Spoken words become the same text that typing gives, so the agents do not change. Audio and reply text are sent to ElevenLabs.
+- **Automatic choice of agent.** An "auto" choice in the chat's agent picker, later the default. The message goes to the product agent, whose LLM reads every agent's `describe()`, asks the agents that can answer, and replies to the operator. No new agent is added, and the `User` agent stays without an LLM. For the journal paper, the ontology could look up or check which agent should answer, which is one more place for the comparison with and without the ontology.
+- **MuJoCo start button.** On the page, in `ui/components/simulation_controls.py`, the old file name.
+- **Real resources.** The UR5e (through the RTDE server), the xArm 6 (through UFACTORY's xArm Python SDK) and the KMR (interface still to be decided), each through its `hardware_controller.py`. A resource has the same primitives in MuJoCo and on the real robot; its setup file in `initialization/` chooses `"simulation"` or `"physical"`, as `execution_mode` did in the old code. So the composition does not change between the two; only the controller underneath does. The robots' SDK calls wait until a motion ends, so the controllers run them beside the event loop, and the page and the agents keep running. The page is not a safety device: each robot's physical emergency stop remains it. Real runs are confirmed by the operator before anything moves, run at low speed, and move one robot at a time.
 
 ## Starting work
 
 1. Define what resource primitives means for NIST Task Board #1, using the intended project wording and two or three examples. Done on 2026-12-04: [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md).
-2. Supply a description of each resource primitive: what it needs and what it does. The plant model lists names only. Drafted for the UR5e on 2026-12-04: [spec2primitives/resource_primitives/ur5e.json](spec2primitives/resource_primitives/ur5e.json).
+2. Supply a description of each resource primitive: what it needs and what it does. The plant model lists names only. Drafted for the UR5e on 2026-12-04: [spec2primitives/resources/robot/ur5e/primitives.json](spec2primitives/resources/robot/ur5e/primitives.json).
 3. Work a gear, a peg and a nut from NIST Task Board #1 by hand. Record every fact needed and the passage it came from, or that it is missing.
 4. Resolve the remaining open decisions in the conference scope, then write the first code.
 5. Identify the changes that require dynamic primitive composition for the journal paper.

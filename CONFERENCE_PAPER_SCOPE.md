@@ -19,7 +19,7 @@ Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded
 
 - **Resource primitives.** A resource primitive is a single operation of one resource, such as moving the arm or opening the gripper. Pedersen et al. (2016) call this layer device primitives. Each resource supplies its own list, each with a description; the method selects from the lists and does not create resource primitives. The definition and examples are in [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md).
 - **Result.** For each part, an ordered list of resource primitives with their parameter values and the source of each value.
-- **UR5e.** Four resource primitives: `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`, described in [spec2primitives/resource_primitives/ur5e.json](spec2primitives/resource_primitives/ur5e.json). The gripper is an OnRobot RG2. More may be added later.
+- **UR5e.** Four resource primitives: `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`, described in [spec2primitives/resources/robot/ur5e/primitives.json](spec2primitives/resources/robot/ur5e/primitives.json). The gripper is an OnRobot RG2. More may be added later.
 - **Positions.** No camera. Where the board and the parts are in the cell comes from MuJoCo's known poses.
 - **Simulator.** MuJoCo on Ubuntu 22.04, replacing Gazebo.
 - **No OWL ontology.** The paper does not use an OWL ontology and claims nothing about one. Requirements, resources and their matching are plain data, written in the exact terms of `references/ontology/spec2primitives_ppr_tbox.owl` (such as `AssemblyFeature`, `AssemblyFeatureAssociation` and `capableOf`) and of the Capability–Skill–Service model (Köcher et al. 2023). The journal paper moves the same terms into the ontology and adds the rules.
@@ -40,7 +40,7 @@ Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded
 - **Comparison.** One: a single LLM given all of the same information.
 - **Primitive descriptions and plain checks.** Each primitive is described once: what it needs beforehand, what it changes, and its values and limits. A resource's proposal is then checked against the supplied information: the primitive exists in that resource's list, every value has a source or is marked missing, every quoted passage appears in the document, each primitive's needs are met by the starting state or an earlier step, limits hold, and no requirement is dropped.
 - **How a run starts.** A person submits an order: `product`, `quantity`, `objective` and `parts`, without the `processPlan`. `parts` can be `all` or name a specific part. The hand-written `processPlan` is kept apart as a reference result.
-- **Human.** The person who submits the order receives the result and the unresolved requirements. Nobody takes part during a run. The worker coordinator belongs to the journal paper. The person acts through a `User` agent, as in `cais-spade-llm`, with a terminal interface (decided 2026-12-06).
+- **Human.** The person who submits the order receives the result and the unresolved requirements. Nobody takes part during a run. The worker coordinator belongs to the journal paper. The person acts through a `User` agent, as in `cais-spade-llm`, with a terminal interface (decided 2026-12-06). Changed later on 2026-12-06: a chat page in the browser, built with NiceGUI, typed on the keyboard for now; plans for voice and real resources are in the README under "Plans for later".
 - **MuJoCo simulation.** A demonstration, not the evaluation. It is dropped if it is not running by 7 February 2027. The claim is limited to the primitives running in order and the part reaching its target.
 - **Position and contribution (proposed 2026-12-06).** This paper is the one without the ontology, and its contribution is composing resource primitives.
   - **Without the ontology, but not an LLM alone.** The method uses structured data and checks written in code. In the journal paper's study 2 it is the middle case, between an LLM that composes straight from the manuals and the ontology. An LLM alone that reads manuals and writes moves would be close to Xia et al. (2023).
@@ -65,7 +65,7 @@ Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded
   - **Layouts are fixed before the runs.** They are drawn from a seeded generator and are the same for every method compared. The expected result for each layout is prepared beforehand: which robot can reach each part and its place, or that none can.
   - **One robot moves at a time.** The other is parked, so no collision handling between the arms is needed. This is stated as a limitation.
   - **A part that needs both robots is reported as unmet.** Passing a part from one robot to the other is left to the journal paper.
-  - **What it needs.** A description file for the xArm 6, a MuJoCo model of it, and a parked position for each robot (one of the facts still `missing` in [spec2primitives/resource_primitives/ur5e.json](spec2primitives/resource_primitives/ur5e.json)). Which parts are used is still to be chosen.
+  - **What it needs.** A description file for the xArm 6, a MuJoCo model of it, and a parked position for each robot (one of the facts still `missing` in [spec2primitives/resources/robot/ur5e/primitives.json](spec2primitives/resources/robot/ur5e/primitives.json)). Which parts are used is still to be chosen.
 
 ## Research claim (recorded 2026-11-25)
 
@@ -184,16 +184,16 @@ Decided on 2026-12-04 and removed from this list: the definition and granularity
 ## Information gaps found (2026-12-04)
 
 - **The gripper document is for a different gripper.** `references/resources/robots/ur5e-gripper.pdf` describes a Robotiq Hand-E. The UR5e has an OnRobot RG2, and there is no RG2 document in `references/`.
-- **Three resource facts are missing:** the gripper's TCP offset, its force, and the named poses for the MuJoCo cell. They are marked `missing` in `spec2primitives/resource_primitives/ur5e.json`.
+- **Three resource facts are missing:** the gripper's TCP offset, its force, and the named poses for the MuJoCo cell. They are marked `missing` in `spec2primitives/resources/robot/ur5e/primitives.json`.
 - **Slot positions are only in CAD.** The NIST instructions show where parts go in Figures 1 and 2, without numbers. The numbers are in the board plate's mesh, `GMC_Laser_Plate_Virtual.STL`, and have to be measured from it.
 - **The order and the parts list disagree.** The parts list has `M4 Nut` to `M16 Nut`; the order's `processPlan` has no nut. The order gives the gears `print_part`; the parts list gives them as purchased parts.
-- **The xArm 6 has no list of resource primitives.**
+- **The xArm 6 has no list of resource primitives.** Drafted on 2026-12-06 in `spec2primitives/resources/robot/xarm6/primitives.json`, from the xArm manuals and the old `icra-2027` controller and manifest. Missing there: the closed gripper width, the TCP offset and the named poses.
 - **MuJoCo fills holes.** It collides each mesh as its convex hull, so a gear's bore and the board's holes would be solid. The board and the parts have to be split into convex pieces. Grasping by contact alone has not been tested with the RG2 and the NIST parts.
 
 ## Information gaps found (2026-11-25)
 
-- **Resource primitives are named but not described.** `references/plant_models/recovery_framework_gazebo.json` lists 14 primitives for each of `ur5e-1` to `ur5e-4`, such as `grasp_part` and `move_cartesian`, with fields such as `status` and `recovery_selectable`. It does not state what each one needs or does, and it has no list for the xArm 6. The `icra-2027` documentation describes a runtime catalog with parameter declarations, conditions and effects, which is a possible source. Addressed for the UR5e on 2026-12-04 in `spec2primitives/resource_primitives/ur5e.json`.
-- **The NIST document is fabrication instructions.** `spec2primitives/specification/products/NIST_assembly_instructions.pdf` (6 pages) describes building the board and says the testing procedures are in a separate document, "TBD".
+- **Resource primitives are named but not described.** `references/plant_models/recovery_framework_gazebo.json` lists 14 primitives for each of `ur5e-1` to `ur5e-4`, such as `grasp_part` and `move_cartesian`, with fields such as `status` and `recovery_selectable`. It does not state what each one needs or does, and it has no list for the xArm 6. The `icra-2027` documentation describes a runtime catalog with parameter declarations, conditions and effects, which is a possible source. Addressed for the UR5e on 2026-12-04 in `spec2primitives/resources/robot/ur5e/primitives.json`.
+- **The NIST document is fabrication instructions.** `spec2primitives/products/nist_task_board_1/NIST_assembly_instructions.pdf` (6 pages) describes building the board and says the testing procedures are in a separate document, "TBD".
 - **Gazebo runs were unreliable in the old system.** Of 14 recorded runs with `Gear_Medium`, 1 completed, 4 failed mid-run and 9 did not start. The completed run's result says "Physical fit was not evaluated."
 
 ## First deliverables

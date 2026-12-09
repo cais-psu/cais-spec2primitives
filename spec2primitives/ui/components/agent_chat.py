@@ -1,0 +1,56 @@
+"""The chat panel: pick an agent, type, and read the conversation, as in the old agent_chat.py.
+
+What the operator types goes out through the User agent (User.say), and the
+panel shows the User's chat_log, so the page never messages an agent itself.
+"""
+
+from nicegui import ui
+
+from spec2primitives.agents.shared_information.user import User
+
+
+def agent_chat(agents):
+    """Add the chat panel to the page. agents is the list ui_main.py fills."""
+    shown = 0  # how many chat_log entries the panel has drawn
+
+    def find_user():
+        return next((agent for agent in agents if isinstance(agent, User)), None)
+
+    @ui.refreshable
+    def conversation():
+        user = find_user()
+        if user is None or agent_picker.value is None:
+            return
+        names = {str(agent.jid): agent.agent_name for agent in agents}
+        for sender, receiver, text in user.chat_log:
+            if agent_picker.value in (sender, receiver):
+                ui.chat_message(text, name=names.get(sender, sender), sent=sender == str(user.jid))
+
+    async def send():
+        user = find_user()
+        if user is None or agent_picker.value is None:
+            ui.notify("Pick an agent first.")
+            return
+        if not text_box.value:
+            return
+        await user.say(agent_picker.value, text_box.value)
+        text_box.value = ""
+
+    def update():
+        """Every half second: list the agents that have started, and draw new messages."""
+        nonlocal shown
+        options = {str(agent.jid): agent.agent_name for agent in agents if not isinstance(agent, User)}
+        if options != agent_picker.options:
+            agent_picker.set_options(options)
+        user = find_user()
+        if user is not None and len(user.chat_log) != shown:
+            shown = len(user.chat_log)
+            conversation.refresh()
+
+    with ui.row().classes("items-center"):
+        agent_picker = ui.select({}, label="Agent", on_change=conversation.refresh).classes("w-64")
+        text_box = ui.input("Message").classes("w-96").on("keydown.enter", send)
+        ui.button("Send", on_click=send)
+    with ui.column().classes("w-full max-w-3xl"):
+        conversation()
+    ui.timer(0.5, update)

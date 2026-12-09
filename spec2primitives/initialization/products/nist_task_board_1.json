@@ -1,1 +1,8 @@
-{}
+{
+  "nist_task_board_1": {
+    "type": "product",
+    "jid": "nist_task_board_1@localhost",
+    "password": "none",
+    "product_folder": "spec2primitives/products/nist_task_board_1"
+  }
+}
