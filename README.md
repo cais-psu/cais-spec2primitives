@@ -7,6 +7,8 @@ This folder contains work for:
 
 These documents are research scopes. Decisions made on 2026-11-25, 2026-12-04 and 2026-12-06 are recorded below and in each scope. Anything marked proposed or open is still work to investigate. Nothing here describes completed implementation or established results.
 
+The decisions, proposals and open items of the chat sessions of 2026-12-14 to 2026-12-18 were merged into the two scopes on 2026-12-20, under "Decisions (2026-12-14 and 2026-12-15)" in each. They are not repeated in this file. Where this file and a scope differ, the scope is the newer one.
+
 ## Decisions (2026-11-25)
 
 | Topic | Decision |
