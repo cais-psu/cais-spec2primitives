@@ -196,7 +196,7 @@ Ontology guidance and dynamic primitive composition are the focus of the journal
 
 If a reviewer asks why there is no ontology: the paper claims derivation and traceability, and its terms follow the PPR ontology and the Capability–Skill–Service model. What an ontology adds is measured in the journal paper, against this paper's method.
 
-Full manufacturing-system deployment, scheduling, recovery and physical execution are not part of this paper. A simple MuJoCo simulation of one or two parts on NIST Task Board #1 is planned as a demonstration; it must be reported with its own setup and limits.
+Full manufacturing-system deployment, scheduling, recovery and physical execution are not part of this paper. The fabrication processes that the NIST manual names (drilling, tapping, cutting to length, 3D printing, laser cutting, hand filing) are not part of this paper either; matching them to resources was agreed for the journal paper on 2026-12-20. A simple MuJoCo simulation of one or two parts on NIST Task Board #1 is planned as a demonstration; it must be reported with its own setup and limits.
 
 ## Open decisions
 

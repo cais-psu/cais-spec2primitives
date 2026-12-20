@@ -2,7 +2,7 @@
 
 Paper type: journal paper  
 Venue: Advanced Engineering Informatics (AEI), target submission May 2027  
-Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded below; proposals were added on 2026-12-05 and 2026-12-06; the decisions, proposals, open items and literature findings of the chat sessions of 2026-12-14 to 2026-12-18 were merged on 2026-12-20
+Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded below; proposals were added on 2026-12-05 and 2026-12-06; the decisions, proposals, open items and literature findings of the chat sessions of 2026-12-14 to 2026-12-18 were merged on 2026-12-20; fabrication processes from the manual were agreed on 2026-12-20
 
 ## Decisions (2026-11-25)
 
@@ -53,6 +53,31 @@ For this paper (all 2026-12-15):
 - **Novelty.** The novelty is the ontology guiding primitive composition, not building the ontology. Construction is a supporting step using an existing, cited method, and its accuracy is reported only because errors carry downstream. This replaces ontology construction as a contribution.
 - **The human part is a side job.** "Make sure the human part is a side job ... not the whole main project." This replaces a novice-operator scenario with the human involved from the beginning, raised the same day. What the side job consists of is open.
 - **What the comparison tests.** "The idea here is to test whether ontology provide a better context or correct context to the model." This restates the comparison with and without the ontology.
+
+## Decisions (2026-12-20)
+
+Agreed by the author on 2026-12-20, on Claude's recommendation. The author raised the idea of including several resources, such as milling and drilling, and saying that their processes can be matched to build a part that matches the CAD and the specifications of the manual. It is adopted in the narrower form below, and it is to be tried in the pilot before the paper commits to it.
+
+- **Fabrication processes from the manual.** This paper includes the fabrication processes that the NIST Task Board #1 manual itself names, as requirements to be matched to resources. The manual is `spec2primitives/products/nist_task_board_1/NIST_assembly_instructions.pdf`.
+
+  | Process | What the manual states |
+  | --- | --- |
+  | Drilling | "Using metric drill bits and drill press, drill out corresponding holes intended for round peg-in-hole insertions in task board (see red areas in Figure 2)." The tools list has "4.1 mm, 8.1 mm, 12.2 mm, 16.5 mm metric drill bits" and "Drill press". |
+  | Tapping | "This includes one each of the following: M4, M8, M12, and M16 course thread tapped holes." The tools list has "3mm, 4 mm, 8 mm, 12 mm, 16 mm metric taps" and "Tap drivers". The DSUB connectors' top holes are tapped with an M3 tap. |
+  | Cutting to length | "Prismatic pegs will come in bar stock lengths of 300 mm. Cut to 50 mm segments." This covers `KET4`, `KET8`, `KET12` and `KET16`. Optional: "chamfer one side of all pegs at 45 degrees and 0.1 times the largest cross-sectional side or diameter". |
+  | 3D printing | The parts list gives `DSUB Housing` and `RJ45 Housing` as "3D Printed". |
+  | Laser cutting | The board: `GMC_Laser_Plate.svg`, cut by a laser cutting service in "an acrylic, opal-colored board of 0.354” thickness, 15.1” length, and 15.1” width". |
+  | Hand filing | "Use hand files to remove excess plastic at the bottom of the holes until pegs will smoothly insert." |
+
+  - **No milling.** The manual names no milling, so none is added. Adding it would mean inventing requirements.
+  - **Matching, not making.** The claim is that each fabrication requirement is matched to a resource that provides it, or reported as unmet with the reason. The paper does not claim that a part is made, or that it matches the CAD. MuJoCo does not simulate these processes, so the result is scored against an answer key prepared beforehand, at the document level.
+  - **Real resource documents only.** This keeps the decision of 2026-12-15 against synthetic manuals. The Prusa MK4 documents are in `references/resources/printer/`. There is no document in `references/` for a drill press, for tapping, for cutting bar stock or for a laser cutter; a resource without a real document is left out.
+  - **Two depths, stated openly.** For a robot the result is an ordered list of resource primitives. For a fabrication resource the result is the match at the process level. Composing a machine's own primitives is process planning and is not part of this paper.
+  - **Why.** Two arms that share the same four resource primitives leave the ontology little to decide; choosing between them is mostly a question of reach. Matching drilling, tapping, 3D printing and assembly to different kinds of resources, with diameters, thicknesses and inch-to-millimetre conversions, gives it more to decide. This is one answer to try for "Where the ontology fits" under "Open decisions". The literature note of 2026-12-15 says the classical manufacturing ontology work is validated by case study and not against a baseline, so a measured comparison with and without the ontology on matching would add to it.
+  - **A test case already in the files.** The manual lists `Small Gear`, `Medium Gear` and `Large Gear` as purchased parts with part numbers, while the order's `processPlan` gives the gears `print_part`. The order also gives the `KET` bars `trim`, where the manual says "Cut to 50 mm segments".
+  - **Conference paper.** Fabrication processes are not part of the conference paper.
+  - **First step.** Five or six fabrication requirements are added to the pilot proposed on 2026-12-15, to see whether the difference with and without the ontology is larger on matching than on assembly. Whether to run the pilot is still open.
+  - **Earlier entries this changes.** The proposal of 2026-12-15 kept additive manufacturing as future work only; 3D printing of the two housings is now matched at the process level. Machining with the NIST MBD test cases and ARIAC stay future work.
 
 ## Proposed, not yet confirmed
 
@@ -194,7 +219,7 @@ Study numbering: entries below dated before 2026-12-15 use the numbering of 2026
   | --- | --- | --- | --- |
   | **Direction.** Keep the ontology but stop making it the claim. The claim becomes that programs composed from a specification are checked against a formal model before they run, with the ontology as that model. | about 2026-12-18 | The accuracy claim for the ontology | Closer to the research claim of 2026-11-25 ("an ontology's rules deciding") than to assembly success as the main result (2026-12-06). |
   | **Fallback claims** if the accuracy gap is small: a formal reference the checks can verify against, lower variance across runs, less dependence on model strength, token cost at scale. | 2026-12-15 | The accuracy claim | See "Literature findings bearing on the claim". |
-  | **Pilot before building.** Three or four NIST Task Board #1 parts, a hand-written ontology, with and without the ontology, on the strong model and one small local model. If the gap is clear, proceed; if small, shift the claim. The author said "Write that down"; it was not adopted. | 2026-12-15 | n/a | Different from the "Pilot" above (one long run on the full board). |
+  | **Pilot before building.** Three or four NIST Task Board #1 parts, a hand-written ontology, with and without the ontology, on the strong model and one small local model. If the gap is clear, proceed; if small, shift the claim. The author said "Write that down"; it was not adopted. | 2026-12-15 | n/a | Different from the "Pilot" above (one long run on the full board). Fabrication requirements are to be added to it; see "Decisions (2026-12-20)". |
   | **Study 1 with no human instruction.** A fixed set of specifications states which parts must be assembled; the parts are newly introduced. Raised by the author as a question; Claude recommended it. | 2026-12-15 | Study 1 with a fixed, plain instruction per task | |
   | **Five main scenarios, no human:** single new part; similar parts differing by size; ordering; resource selection (including a part no robot can handle); partial state. | 2026-12-15 | Five novice-operator scenarios (same day) | Compare "Where an agent alone is expected to fail" above. |
   | **Small second study.** Generated operator requests in fixed categories (where to start, loosely described part, what's next, can the robot do this, out-of-scope), scored against the hand-corrected ontology as answer key. | 2026-12-15 | Study 2 as generated phrasings of instructions | Would change study 2 as decided on 2026-12-15. |
@@ -209,7 +234,7 @@ Study numbering: entries below dated before 2026-12-15 use the numbering of 2026
   | **Compliant move.** Primitives are defined from the robot, not the parts; add a compliant (force- or depth-guarded) move as an atomic primitive wrapping an existing controller. | 2026-12-15 | Position-only primitives | Would add a resource primitive to the four decided on 2026-12-04. |
   | **Human as a resource.** The human is modelled as a resource in the ontology (e.g. handles flexible parts) without a simulated body; the simulation applies the result of a human step. | 2026-12-15 | n/a | Agrees with "The worker as a resource" above. |
   | **Short runtime demonstration.** A held-back part is introduced mid-run, the ontology is extended and a program is composed without restart. It is not a fault, to avoid overlap with the recovery paper. | 2026-12-15 | n/a | Narrower than the candidate changes under "Dynamic primitive composition". |
-  | **Future work only:** ARIAC, machining (NIST MBD test cases), and additive manufacturing. | 2026-12-15 | n/a | |
+  | **Future work only:** ARIAC, machining (NIST MBD test cases), and additive manufacturing. | 2026-12-15 | n/a | Changed in part on 2026-12-20: 3D printing of the two housings named in the manual is matched at the process level; see "Decisions (2026-12-20)". |
 
 ## Research claim (recorded 2026-11-25)
 
@@ -364,8 +389,10 @@ Do not claim general manufacturing coverage from a limited set of examples. Stat
 - How to represent primitives inside the ontology (raised 2026-12-14).
 - Stacking runtime memory into the ontology: done / doing / to do (raised 2026-12-14).
 - Whether the 2023 ontology runtime framework is reused as infrastructure for this paper (raised 2026-12-14).
-- Where the ontology fits. "I'm not sure where ontology is a good fit here." (the author, 2026-12-15). The direction proposed on about 2026-12-18 is one answer and is not confirmed.
+- Where the ontology fits. "I'm not sure where ontology is a good fit here." (the author, 2026-12-15). The direction proposed on about 2026-12-18 is one answer and is not confirmed. Matching the manual's fabrication processes (agreed 2026-12-20) is another to try.
 - Whether to run the pilot proposed on 2026-12-15.
+- Which of the manual's fabrication processes are included and which resources they are matched to (agreed in outline on 2026-12-20). Where a real document for a drill press, for tapping and for cutting bar stock comes from, and whether the lab has such resources. Whether the hand operations, such as hand filing, go to a worker.
+- How a fabrication requirement and a fabrication resource's capability are written, with their limits and units.
 - Whether the order and safety requirements are written as temporal logic formulas (proposed 2026-12-04). To be asked of the advisor.
 - The agent definitions, responsibilities, information access, and interactions.
 - The kinds of human input the paper covers. A list is proposed (2026-12-05).
