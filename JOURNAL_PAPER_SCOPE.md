@@ -79,6 +79,8 @@ Agreed by the author on 2026-12-20, on Claude's recommendation. The author raise
   - **First step.** Five or six fabrication requirements are added to the pilot proposed on 2026-12-15, to see whether the difference with and without the ontology is larger on matching than on assembly. Whether to run the pilot is still open.
   - **Earlier entries this changes.** The proposal of 2026-12-15 kept additive manufacturing as future work only; 3D printing of the two housings is now matched at the process level. Machining with the NIST MBD test cases and ARIAC stay future work.
 
+- **Basis of the ontology.** Stated by the author on 2026-12-20: the ontology and its use at runtime build on the SharedAgentKnowledgeBase repository, with template queries written by a person and no SPARQL written by the LLM, and the ontology records runtime data. See [JOURNAL_ONTOLOGY_BASIS.md](JOURNAL_ONTOLOGY_BASIS.md).
+
 ## Proposed, not yet confirmed
 
 Study numbering: entries below dated before 2026-12-15 use the numbering of 2026-12-06. Their "study 2" is the comparison with and without the ontology, which is study 1 (main) since the decision of 2026-12-15. Their "study 1" is ontology initialization, which is now reported inside it.
