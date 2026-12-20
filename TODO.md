@@ -1,16 +1,17 @@
 # TODO
 
-Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 15).
+Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 16).
 
 Each item is one small code step: shown in the conversation first, written into the repository only after the author approves it, then added to the README table. "Decided" means the author said so on 2026-12-20. "Proposed" means Claude suggested it and the author has not confirmed it.
 
 ## Where things stand
 
-- Steps 1 to 15 are on GitHub (`main`).
+- Steps 1 to 16 are on GitHub (`main`).
 - Steps 12 ("auto" and the clarification question), 13a (one agent asks another) and 13b (the LLM decides when to ask): `tests.check_auto`, `tests.check_ask` and `tests.check_asking` passed on 2026-12-20 on spare XMPP ports.
 - Step 14 (the resources page) was looked at on 2026-12-20 on a test page with agents that were not started.
 - Step 15 (the products page with the 3D view of a CAD file) was looked at on 2026-12-20 on a test page with agents that were not started.
-- Steps 8 to 15 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
+- Step 16 (chat polish: formatted answers and the waiting sign): the waits were followed on 2026-12-20 with the real agents on spare XMPP ports; the page was looked at with agents that were not started.
+- Steps 8 to 16 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
 - The numbered steps of section 1 (the chat) are done. Decided by the author on 2026-12-20: the web pages of section 2 come next, before the method.
 
 ## 1. Chat that finds the right agent
@@ -54,7 +55,8 @@ Decided: the site looks like the old `cais-spade-llm` site and stays organized, 
 
 Proposed, before MuJoCo; each is one small step:
 
-- [ ] **Chat polish.** A waiting sign while the LLM answers. Formatted answers; today an answer shows raw, as in `**50 mm**`.
+- [x] **Chat polish** (step 16, done 2026-12-20). A waiting sign while a reply is awaited, with the agent's name and the seconds. Formatted answers: an answer is drawn as Markdown, the operator's message as typed.
+  - [ ] Still to do, small: the sign has no time limit, so it keeps counting when an agent never answers, until "New conversation" is pressed.
 - [x] **Resources page** (step 14, done 2026-12-20), `ui/pages/resources.py`: for each resource, its facts with value and source, the facts marked `missing`, and its primitives with what each needs and does. Left out, proposed by Claude: each fact's `note`, the file's `sources` list and `status` line, and `changes_from_the_old_code`.
 - [x] **Products page** (step 15, done 2026-12-20), `ui/pages/products.py`: each manual as a link that opens the PDF, the list of CAD files, and a 3D view of a CAD file on clicking it (asked for by the author). Still to do, proposed by Claude: cards that fold shut when there are several products; trying "auto" in the chat with two products.
 - [ ] **Header extras.** The lab logo, and a badge with the model name where the old site had the mode badge.

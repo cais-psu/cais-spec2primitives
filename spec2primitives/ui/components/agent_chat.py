@@ -7,12 +7,16 @@ The "New conversation" button empties that log and what each agent remembers.
 The first choice in the agent picker is "auto", which is the central controller
 agent (CCA): it decides who answers. With "auto" the panel shows the whole
 conversation; with one agent picked, only what was said to and by that agent.
+
+An agent's answer is drawn with its formatting (Markdown), and while a reply is
+awaited the panel shows a waiting sign with the agent's name.
 """
 
 from nicegui import ui
 
 from spec2primitives.agents.shared_information.llm_agent import CCA_JID
 from spec2primitives.agents.shared_information.user import User
+from spec2primitives.ui.layout import MUTED
 
 
 def agent_chat(agents):
@@ -30,7 +34,12 @@ def agent_chat(agents):
         names = {str(agent.jid): agent.agent_name for agent in agents}
         for sender, receiver, text in user.chat_log:
             if agent_picker.value == CCA_JID or agent_picker.value in (sender, receiver):
-                ui.chat_message(text, name=names.get(sender, sender), sent=sender == str(user.jid))
+                mine = sender == str(user.jid)
+                with ui.chat_message(name=names.get(sender, sender), sent=mine):
+                    if mine:
+                        ui.label(text).classes("my-2")  # the operator's words, as typed; spaced as an answer is
+                    else:
+                        ui.markdown(text)  # an agent's answer, with its formatting
 
     async def send():
         user = find_user()
@@ -48,7 +57,7 @@ def agent_chat(agents):
             agent.forget()
 
     def update():
-        """Every half second: list the agents that have started, and draw new messages."""
+        """Every half second: list the agents that have started, draw new messages, and show who is awaited."""
         nonlocal shown
         options = {
             str(agent.jid): "auto" if str(agent.jid) == CCA_JID else agent.agent_name
@@ -63,6 +72,12 @@ def agent_chat(agents):
         if user is not None and len(user.chat_log) != shown:
             shown = len(user.chat_log)
             conversation.refresh()
+        # The waiting sign: the agents a reply is awaited from, of those the panel shows.
+        waits = user.waiting_for() if user is not None else {}
+        waits = {jid: seconds for jid, seconds in waits.items() if agent_picker.value in (CCA_JID, jid)}
+        names = {str(agent.jid): agent.agent_name for agent in agents}
+        waiting_label.text = "Waiting for " + ", ".join(f"{names.get(jid, jid)} ({int(seconds)} s)" for jid, seconds in waits.items())
+        waiting_row.set_visibility(bool(waits))
 
     with ui.row().classes("items-center"):
         agent_picker = ui.select({}, label="Agent", on_change=conversation.refresh).classes("w-64")
@@ -71,4 +86,8 @@ def agent_chat(agents):
         ui.button("New conversation", on_click=new_conversation).props("outline")
     with ui.column().classes("w-full max-w-3xl"):
         conversation()
+        with ui.row().classes("items-center gap-2") as waiting_row:
+            ui.spinner("dots", size="lg")
+            waiting_label = ui.label().classes(f"{MUTED} text-sm")
+    waiting_row.set_visibility(False)
     ui.timer(0.5, update)

@@ -131,4 +131,6 @@ class CentralControllerAgent(LlmAgent):
                     passed_on.set_metadata("reply_to", str(message.sender))
                     await self.send(passed_on)
                 reply.body = f"Passed on to {', '.join(names)}."
+                # The addresses too, so that the operator's side knows whose answers are still to come.
+                reply.set_metadata("passed_on", json.dumps([self.agent.addresses[name] for name in names]))
             await self.send(reply)
