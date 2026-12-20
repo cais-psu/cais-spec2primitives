@@ -9,7 +9,8 @@ agent (CCA): it decides who answers. With "auto" the panel shows the whole
 conversation; with one agent picked, only what was said to and by that agent.
 
 An agent's answer is drawn with its formatting (Markdown), and while a reply is
-awaited the panel shows a waiting sign with the agent's name.
+awaited the panel shows a waiting sign with the agent's name. When the CCA asks
+which agent is meant, the answers it offers are drawn as buttons.
 """
 
 from nicegui import ui
@@ -40,6 +41,11 @@ def agent_chat(agents):
                         ui.label(text).classes("my-2")  # the operator's words, as typed; spaced as an answer is
                     else:
                         ui.markdown(text)  # an agent's answer, with its formatting
+        if agent_picker.value == CCA_JID and user.choices:
+            # The answers to the CCA's clarification question: a click sends that answer, as if typed.
+            with ui.row().classes("gap-2"):
+                for choice in user.choices:
+                    ui.button(choice, on_click=lambda choice=choice: user.say(CCA_JID, choice)).props("outline no-caps")
 
     async def send():
         user = find_user()

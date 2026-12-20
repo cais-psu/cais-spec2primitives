@@ -35,12 +35,13 @@ INSTRUCTIONS = (
     '- "answer": the message is about the system as a whole, such as which agents are running. '
     'Put your answer in "text".\n'
     '- "ask": the message does not say which resource or product it is about, and more than one agent fits, or none does. '
-    'Do not choose for the operator. Put one short question in "text" that names the agents that fit.\n'
+    'Do not choose for the operator. Put one short question in "text" that names the agents that fit, '
+    'and put the names of those agents in "agents", exactly as in the directory.\n'
     "When the operator answers your question, with one name, several names, or a word such as both or all, "
     'pass on the message the question was about, not the operator\'s answer.'
 )
 
-# The form of the LLM's decision. "agents" is used only with "pass_on".
+# The form of the LLM's decision. "agents" is who gets the message with "pass_on", and who fits with "ask".
 DECISION = {
     "type": "json_schema",
     "name": "decision",
@@ -121,6 +122,9 @@ class CentralControllerAgent(LlmAgent):
             others = [name for name in self.agent.addresses if name != self.agent.agent_name]
             if decision["action"] != "pass_on":
                 reply.body = decision["text"]  # the CCA's own answer, or its question to the operator
+                if decision["action"] == "ask" and len(names) > 1 and all(name in others for name in names):
+                    # The answers the operator can choose from: each agent that fits, and one word for all of them.
+                    reply.set_metadata("choices", json.dumps(names + ["both" if len(names) == 2 else "all"]))
             elif not names or any(name not in others for name in names):
                 # A plain check: a message is passed on only to agents that are in the directory.
                 reply.body = f"I could not pass this on. Agents that are running: {', '.join(others)}."

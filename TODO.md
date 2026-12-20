@@ -1,19 +1,20 @@
 # TODO
 
-Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 17).
+Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 18).
 
 Each item is one small code step: shown in the conversation first, written into the repository only after the author approves it, then added to the README table. "Decided" means the author said so on 2026-12-20. "Proposed" means Claude suggested it and the author has not confirmed it.
 
 ## Where things stand
 
-- Steps 1 to 17 are on GitHub (`main`).
+- Steps 1 to 18 are on GitHub (`main`).
 - Steps 12 ("auto" and the clarification question), 13a (one agent asks another) and 13b (the LLM decides when to ask): `tests.check_auto`, `tests.check_ask` and `tests.check_asking` passed on 2026-12-20 on spare XMPP ports.
 - Step 14 (the resources page) was looked at on 2026-12-20 on a test page with agents that were not started.
 - Step 15 (the products page with the 3D view of a CAD file) was looked at on 2026-12-20 on a test page with agents that were not started.
 - Step 16 (chat polish: formatted answers and the waiting sign): the waits were followed on 2026-12-20 with the real agents on spare XMPP ports; the page was looked at with agents that were not started.
 - Step 17 (header extras: the logo, the model badge and the browser tab's icon) was looked at on 2026-12-20 on a test page with agents that were not started.
-- Steps 8 to 17 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
-- The four website steps proposed for before MuJoCo are done: the resources page, the products page, the chat polish and the header extras. Website items that are still open and could be built now: the buttons for the choices of a clarification question (section 1, step 12), a time limit for the waiting sign, the message timeline, and voice. The run and results page waits for the method, and the simulation panel for MuJoCo.
+- Step 18 (buttons for the answers to a clarification question): `tests.check_auto` passed on 2026-12-21 on spare XMPP ports; the buttons were looked at on a test page with agents that were not started.
+- Steps 8 to 18 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
+- The four website steps proposed for before MuJoCo are done: the resources page, the products page, the chat polish and the header extras. Step 18 added the buttons for the choices of a clarification question. Website items that are still open and could be built now: a time limit for the waiting sign, the message timeline, and voice. The run and results page waits for the method, and the simulation panel for MuJoCo.
 - The numbered steps of section 1 (the chat) are done. Decided by the author on 2026-12-20: the web pages of section 2 come next, before the method.
 
 ## 1. Chat that finds the right agent
@@ -41,7 +42,7 @@ Decided: the operator types in one chat box and does not have to choose an agent
   - Proposed: it asks only when it has to. When nothing fits, it asks the operator and does not guess. Every reply is labelled with who answered. The choices can be buttons on the page. The agent picker stays, with "auto" as the default, for testing one agent directly.
   - Needs step 11, so that the answer "ur5e" is connected to the open question.
   - As written: an agent that a message was passed on to answers the operator directly, so the CCA's memory holds the operator's messages and its own decisions, not the agents' answers. The CCA tells the operator "Passed on to ...". The CCA is the "auto" choice in the picker; there is no separate `cca` entry.
-  - [ ] Still to do: buttons on the page for the choices of a clarification question.
+  - [x] Buttons on the page for the choices of a clarification question (step 18, done 2026-12-21): the agents that fit, and `both` or `all`.
   - [ ] Still to do: an agent that has stopped is removed from the directory; today a message passed on to it gets no answer.
 - [x] **Step 13: agents can ask each other.** As proposed: each agent's LLM gets one tool, to ask another agent a question, with a limit on how many times a question is passed on. Needed for a question such as "can the ur5e grip the medium gear?", which takes the gear's size from the product and the gripper's opening from the robot. The matching step of the method uses the same mechanism.
   - [x] **Step 13a: the messaging.** Written on 2026-12-20; README, code step 13a. `ask_agent(jid, text)` sends a `question` and waits for the `answer`. A question is answered on its own, with no memory used or kept.

@@ -2,7 +2,8 @@
 
 Four messages, all sent to the CCA:
 1. "Which agents are running?"   the CCA answers itself.
-2. "What is the joint range?"    two robots fit, so the CCA asks which one.
+2. "What is the joint range?"    two robots fit, so the CCA asks which one,
+                                 and offers the answers ur5e, xarm6 and both.
 3. "both"                        the question of message 2 goes to both robots.
 4. "To what length are the prismatic pegs cut?"   goes to the product agent.
 
@@ -40,14 +41,18 @@ async def check():
 
     running = await say(user, "Which agents are running?", {"cca"})
     question = await say(user, "What is the joint range?", {"cca"})
+    offered = list(user.choices)  # the answers that came with the CCA's question, for the page's buttons
     both = await say(user, "both", {"cca", "ur5e", "xarm6"})
+    left = list(user.choices)
     pegs = await say(user, "To what length are the prismatic pegs cut?", {"cca", "nist_task_board_1"})
     await ui_main.stop_agents()
 
     results = {
         "1. the CCA answers itself": set(running) == {"cca"} and "xarm6" in running["cca"],
         "2. the CCA asks which robot": set(question) == {"cca"} and "ur5e" in question["cca"] and "xarm6" in question["cca"],
+        "2. the choices are ur5e, xarm6 and both": sorted(offered) == ["both", "ur5e", "xarm6"],
         "3. both robots answer": set(both) == {"cca", "ur5e", "xarm6"} and "360" in both["ur5e"] and "360" in both["xarm6"],
+        "3. no choices are left after the answer": left == [],
         "4. the product agent answers": set(pegs) == {"cca", "nist_task_board_1"} and "50" in pegs["nist_task_board_1"],
     }
     for replies in (running, question, both, pegs):

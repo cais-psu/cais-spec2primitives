@@ -5,7 +5,8 @@ the agent's "chat_reply" comes back here. Both are kept in self.chat_log.
 From code step 5d the operator types on the browser page.
 
 self.waiting holds the agents a reply is still awaited from, so that the page
-can show that it is waiting.
+can show that it is waiting. self.choices holds the answers that came with
+the CCA's last clarification question, so that the page can offer them as buttons.
 """
 
 import json
@@ -27,6 +28,7 @@ class User(Agent):
         self.logger = logging.getLogger(f"agent:{name}")
         self.chat_log = []
         self.waiting = {}  # the address of each agent a reply is awaited from, and when the wait began
+        self.choices = []  # the answers offered with the last clarification question, until the operator's next message
 
     async def setup(self):
         """SPADE calls this once the agent has connected to the XMPP server."""
@@ -41,6 +43,7 @@ class User(Agent):
         await self.chat.send(message)
         self.chat_log.append((str(self.jid), to_jid, text))
         self.waiting[to_jid] = time.monotonic()
+        self.choices = []
         self.logger.info("[say] to %s: %s", to_jid, text)
 
     def waiting_for(self):
@@ -49,9 +52,10 @@ class User(Agent):
         return {jid: now - began for jid, began in self.waiting.items()}
 
     def forget(self):
-        """Empty the chat log and the waits, for a new conversation."""
+        """Empty the chat log, the waits and the choices, for a new conversation."""
         self.chat_log.clear()
         self.waiting.clear()
+        self.choices = []
 
     class _Chat(CyclicBehaviour):
         """The User's chat. say() sends through it, since in SPADE only a
@@ -68,3 +72,6 @@ class User(Agent):
             self.agent.waiting.pop(sender, None)
             for jid in json.loads(message.get_metadata("passed_on") or "[]"):
                 self.agent.waiting[jid] = time.monotonic()
+            # A clarification question comes with the answers the operator can choose from.
+            if message.get_metadata("choices"):
+                self.agent.choices = json.loads(message.get_metadata("choices"))
