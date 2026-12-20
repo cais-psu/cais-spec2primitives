@@ -37,11 +37,13 @@ async def start_agents():
     resource_files = agent_creator.get_init_files("spec2primitives/initialization/resources/")
     product_files = agent_creator.get_init_files("spec2primitives/initialization/products/")
 
+    cca = agent_creator.create_cca()
     user = agent_creator.create_user()
     resources = agent_creator.create_resource_agents(resource_files)
     products = agent_creator.create_product_agents(product_files)
 
-    for agent in resources + [user] + products:
+    # The CCA starts first, so that it is there when the others register with it.
+    for agent in [cca] + resources + [user] + products:
         await agent.start(auto_register=True)
         agents.append(agent)
 

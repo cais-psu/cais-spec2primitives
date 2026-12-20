@@ -2,14 +2,17 @@
 
 Each file holds one or more agents, keyed by the agent's name. The "type" of
 each agent says which class it is made from. The User agent has no file; it is
-created by create_user(), as in the old package.
+created by create_user(), as in the old package. The central controller agent
+(CCA) has none either; it is created by create_cca().
 """
 
 import json
 from pathlib import Path
 
+from spec2primitives.agents.central_controller.central_controller_agent import CentralControllerAgent
 from spec2primitives.agents.intelligent_product.product_agent import ProductAgent
 from spec2primitives.agents.resource_agent.robot_agent import RobotAgent
+from spec2primitives.agents.shared_information.llm_agent import CCA_JID
 from spec2primitives.agents.shared_information.user import User
 
 
@@ -21,6 +24,11 @@ def get_init_files(folder):
 def create_user():
     """Create the User agent, the human operator's agent."""
     return User("user@localhost", "none")
+
+
+def create_cca():
+    """Create the central controller agent (CCA), which every other agent registers with."""
+    return CentralControllerAgent(CCA_JID, "none")
 
 
 def create_resource_agents(resource_init_list):

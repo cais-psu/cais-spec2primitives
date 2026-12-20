@@ -1,37 +1,37 @@
 # TODO
 
-Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 9).
+Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 10).
 
 Each item is one small code step: shown in the conversation first, written into the repository only after the author approves it, then added to the README table. "Decided" means the author said so on 2026-12-20. "Proposed" means Claude suggested it and the author has not confirmed it.
 
 ## Where things stand
 
-- Steps 1 to 8 are on GitHub (`main`).
-- Step 9 (agent cards and status badges) is written but not committed.
-- Steps 8 and 9 were checked with stand-in agents on a spare port. They have not been seen with the real agents yet; restarting the app (Shift+F5, F5) is that test.
-- Step 10 (the system agent) was shown and tested in a scratch copy, and is not written. It is the next step.
+- Steps 1 to 9 are on GitHub (`main`).
+- Step 10 (the central controller agent, CCA, and its directory) is written but not committed. `tests.check_cca` passed on 2026-12-20 on spare XMPP ports.
+- Steps 8 to 10 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
+- The chat is the current focus (said by the author on 2026-12-20). Step 11 (conversation memory) is the next step.
 
 ## 1. Chat that finds the right agent
 
-Decided: the operator types in one chat box and does not have to choose an agent. A new agent, `system`, receives the message and decides who answers: a resource, a product, or the system itself. This replaces the plan of 2026-12-06 in the README, where the product agent was the entry.
+Decided: the operator types in one chat box and does not have to choose an agent. A new agent receives the message and decides who answers: a resource, a product, or the system itself. Decided the same day: it is the central controller agent (CCA), named `cca`, as in the author's earlier work; it was first written as `system`. This replaces the plan of 2026-12-06 in the README, where the product agent was the entry.
 
-- [ ] **Step 10: the system agent and its directory (next).** Tested in a scratch copy on 2026-12-20; the code is in that chat session.
-  - `agents/shared_information/system_agent.py`: `SystemAgent`, an `LlmAgent` named `system`. It holds `self.directory`, one line per running agent, and its `information()` is that directory. It holds no product's and no resource's information.
-  - `llm_agent.py`: `SYSTEM_JID = "system@localhost"`, and a `Register` behaviour that every agent runs once at start. It sends a message with metadata `type` = `register`, `name` and `kind` (the class name), and `describe()` as the body.
-  - `agent_creator.py`: `create_system()`. `ui_main.py`: the system agent starts first, so it is there when the others register.
-  - `ui/components/agent_card.py`: an icon for `SystemAgent`.
-  - `tests/check_system.py`: every agent with an LLM is in the directory, and asked "Which agents are running?" the system agent names each of them.
+- [x] **Step 10: the CCA and its directory.** Written on 2026-12-20; README, code step 10.
+  - `agents/central_controller/central_controller_agent.py`: `CentralControllerAgent`, an `LlmAgent` named `cca`. It holds `self.directory`, one line per running agent, and its `information()` is that directory. It holds no product's and no resource's information, and it does not check or decide anything yet.
+  - `llm_agent.py`: `CCA_JID = "cca@localhost"`, and a `Register` behaviour that every agent runs once at start. It sends a message with metadata `type` = `register`, `name` and `kind` (the class name), and `describe()` as the body.
+  - `agent_creator.py`: `create_cca()`. `ui_main.py`: the CCA starts first, so it is there when the others register.
+  - `ui/components/agent_card.py`: an icon for `CentralControllerAgent`.
+  - `tests/check_cca.py`: every agent with an LLM is in the directory, and asked "Which agents are running?" the CCA names each of them.
   - Still open: an agent that stops is not removed from the directory. The `describe()` lines are thin; both robots have the same line.
-- [ ] **Step 11: conversation memory.** Proposed:
+- [ ] **Step 11: conversation memory (next).** Proposed:
   - Each agent remembers its own conversation: a short list of the last few messages it received and what it answered, given to its LLM with each new message.
-  - With "auto", every message passes through the system agent, so its list is the whole conversation.
+  - With "auto", every message passes through the CCA, so its list is the whole conversation.
   - Nothing is saved to a file. The memory is gone at restart, and a "New conversation" button on the page clears it.
   - The list is kept in this code, not in OpenAI's stored conversations, so a later change to Claude does not touch it.
   - Every experiment run starts with an empty memory.
   - This is not the journal scope's open item on runtime memory (done / doing / to do), which is about the state of the work.
 - [ ] **Step 12: "auto" and the clarification question.**
-  - The system agent reads the directory and the message, then passes the message on, answers it itself, or asks back.
-  - Decided: when the message has no subject and several agents fit (for example "What is the joint range" with two robots), the system agent asks a clarification question, such as "Which robot do you mean: `ur5e` or `xarm6`?". The operator can answer `both`.
+  - The CCA reads the directory and the message, then passes the message on, answers it itself, or asks back.
+  - Decided: when the message has no subject and several agents fit (for example "What is the joint range" with two robots), the CCA asks a clarification question, such as "Which robot do you mean: `ur5e` or `xarm6`?". The operator can answer `both`.
   - Proposed: it asks only when it has to. When nothing fits, it asks the operator and does not guess. Every reply is labelled with who answered. The choices can be buttons on the page. The agent picker stays, with "auto" as the default, for testing one agent directly.
   - Needs step 11, so that the answer "ur5e" is connected to the open question.
 - [ ] **Step 13: agents can ask each other.** Proposed: each agent's LLM gets one tool, to ask another agent a question, with a limit on how many times a question is passed on. Needed for a question such as "can the ur5e grip the medium gear?", which takes the gear's size from the product and the gripper's opening from the robot. The matching step of the method uses the same mechanism.
@@ -77,10 +77,14 @@ To know beforehand:
 Proposed order, following "Proposed method" in [CONFERENCE_PAPER_SCOPE.md](CONFERENCE_PAPER_SCOPE.md).
 
 - [ ] The product agent records the requirements for one instruction, such as "assemble the medium gear".
+  - Proposed: this also equips the product agent. The manual is read once, and each requirement is written to a file with the passage it came from, as the robots' facts are in `primitives.json`. Today the product agent keeps nothing: it sends the whole manual to the LLM with every question.
+  - Proposed: sending the whole manual each time stays as a switch. It is the journal paper's column without the ontology.
 - [ ] A CAD tool next to `tools/documents.py` (for example `tools/cad.py`). An STL cannot be given to the LLM like a PDF, so code measures each file (size, hole centres) and gives the LLM the numbers with the file as their source. The 34 STL files are in `spec2primitives/products/nist_task_board_1/cad/` since 2026-12-20.
 - [ ] Matching requirements to resources in plain data (`requires`, `provides`, `isRealizedBy`). The names of the capabilities are still an open decision in the conference scope.
 - [ ] The geometry function, and the resource agent's ordered list of resource primitives with a source for every value.
 - [ ] The plain checks, including "every quoted passage appears in the document". Today nothing checks an LLM's answer against the manual.
+  - These are the deterministic accept/reject checks of the conference claim (decided 2026-12-15). The LLM proposes, and fixed code accepts or rejects. Proposed checks: every primitive is in that robot's list, every value is inside the robot's limits, every requirement is either met or reported as unmet.
+  - Proposed: the main number of the evaluation is what the checks caught, against a single LLM given the same information (that comparison is itself a proposal in the conference scope, not confirmed). Include at least one part that a robot cannot handle.
 - [ ] The result written to a file.
 - [ ] One example worked by hand (README, "Starting work", step 3). The checkpoint for it was 12 December 2026.
 
@@ -88,12 +92,27 @@ Checkpoints in the README: 10 January 2027, the code reproduces one example end 
 
 ## Suggested order
 
-Proposed on 2026-12-20; the author has decided only that step 10 is next.
+Two orders were proposed by Claude on 2026-12-20. The author has decided neither. The author's answer to the second was to write it down as a to-do; the chat stays the current focus.
 
-1. Step 10, the system agent.
+First proposal:
+
+1. Step 10, the CCA (done 2026-12-20).
 2. Steps 11 and 12, so that the chat needs no choosing.
 3. The rest of the UI in section 2.
 4. The MuJoCo scene.
 5. The method, with step 13 when the agents start to exchange requirements and offers.
 
-The UI and the chat make the system easier to use. Only sections 3 and 4 move the conference paper forward.
+Second proposal, made later the same day, when the author asked what makes the version without an ontology a contribution:
+
+- [ ] The product agent records the requirements for one instruction (section 4).
+- [ ] Agents ask each other (step 13), used to match requirements to robots.
+- [ ] The robot's agent composes its resource primitives, and the plain checks accept or reject.
+- [ ] MuJoCo runs the accepted list.
+- [ ] Steps 11 and 12 (memory, "auto" and the clarification question), and the rest of the UI.
+
+The reason for the second proposal. The version without an ontology is built once and does three jobs: it is the conference paper's method, it is the journal paper's baseline (decided 2026-12-04), and it is what the ontology is later put into. Two kinds of interaction are in it:
+
+- Agents talking to each other: the product agent sends requirements, and the robots answer with what they provide and their resource primitives. This is the method itself.
+- The operator chatting with the agents: the conference paper needs only that one instruction gets in and the result comes back (decided 2026-12-15, "a single human instruction is enough"). Memory and the clarification question matter more for the journal paper's human part.
+
+The chat, the CCA, the memory and the website are ordinary agent building and make the system easier to use. Only sections 3 and 4 move the conference paper forward.

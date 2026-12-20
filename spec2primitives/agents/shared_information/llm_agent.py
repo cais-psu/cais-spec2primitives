@@ -3,7 +3,8 @@
 It has a name and instructions, reports when it is ready, and answers each
 "chat" message with a "chat_reply". The answer comes from the LLM, which is
 called in one place: ask_llm(). With each message the LLM is given the agent's
-information() as text and its documents as PDF files.
+information() as text and its documents as PDF files. When it starts, it
+registers with the central controller agent (CCA), so that the system knows it is running.
 """
 
 import logging
@@ -11,12 +12,14 @@ import logging
 from dotenv import load_dotenv
 from openai import AsyncOpenAI, OpenAIError
 from spade.agent import Agent
-from spade.behaviour import CyclicBehaviour
+from spade.behaviour import CyclicBehaviour, OneShotBehaviour
+from spade.message import Message
 from spade.template import Template
 
 from spec2primitives.tools.documents import as_base64, pdf_files
 
 LLM_MODEL = "gpt-6.1-terra"  # the one setting that chooses the model
+CCA_JID = "cca@localhost"  # the central controller agent (CCA), which every agent registers with
 
 RULES = (
     "Answer only from the information below and the documents you are given. "
@@ -68,7 +71,18 @@ class LlmAgent(Agent):
     async def setup(self):
         """SPADE calls this once the agent has connected to the XMPP server."""
         self.add_behaviour(self.ChatInbox(), Template(metadata={"type": "chat"}))
+        self.add_behaviour(self.Register())
         self.logger.info("[ready] %s", self.jid)
+
+    class Register(OneShotBehaviour):
+        """Tells the CCA, once, that this agent has started and what it says about itself."""
+
+        async def run(self):
+            message = Message(to=CCA_JID, body=self.agent.describe())
+            message.set_metadata("type", "register")
+            message.set_metadata("name", self.agent.agent_name)
+            message.set_metadata("kind", type(self.agent).__name__)
+            await self.send(message)
 
     class ChatInbox(CyclicBehaviour):
         """Answers each "chat" message, one at a time."""

@@ -10,6 +10,7 @@ ICONS = {
     "RobotAgent": "precision_manufacturing",
     "ProductAgent": "inventory_2",
     "User": "person",
+    "CentralControllerAgent": "hub",
 }
 
 
