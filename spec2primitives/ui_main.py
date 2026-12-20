@@ -16,6 +16,7 @@ from pyjabber.server_parameters import Parameters
 
 from spec2primitives import agent_creator
 from spec2primitives.ui.app import create_pages
+from spec2primitives.ui.layout import STATIC
 
 agents = []
 xmpp_server_task = None
@@ -65,4 +66,4 @@ def main():
     create_pages(agents)
     app.on_startup(start_agents)
     app.on_shutdown(stop_agents)
-    ui.run(title="spec2primitives", host="127.0.0.1", reload=False)
+    ui.run(title="spec2primitives", host="127.0.0.1", reload=False, favicon=STATIC / "favicon.ico")

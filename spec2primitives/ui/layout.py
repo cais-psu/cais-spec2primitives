@@ -4,13 +4,23 @@ A page calls frame(agents) first and then draws its own content. The colours
 are named here, so the look of the whole site is changed in this one file.
 """
 
+from pathlib import Path
+
 from nicegui import ui
 
+from spec2primitives.agents.shared_information.llm_agent import LLM_MODEL
+
 TITLE = "Penn State CAIS Lab Multi-Agent Manufacturing System"
+
+# The site's own files, in ui/static/. ui/app.py lets the browser get them at /static.
+STATIC = Path(__file__).parent / "static"
+LOGO = "/static/favicon.ico"  # the Penn State mark of the old site: the header's logo and the browser tab's icon
 
 # The colours, as Tailwind classes. The header's and the sidebar's are those of the old ui/app.py.
 PAGE = "bg-slate-100"
 HEADER = "bg-slate-900 text-white"
+HEADER_TITLE = "text-white"
+MODEL_BADGE = "blue"  # the badge with the LLM's name, as the old site's mode badge
 SIDEBAR = "bg-slate-800"
 SIDEBAR_HEADING = "text-slate-400"
 LINK = "text-slate-200 hover:bg-slate-700"
@@ -44,10 +54,13 @@ def frame(agents):
     """Draw the header and the sidebar. agents is the list ui_main.py fills."""
     ui.query("body").classes(PAGE)
     with ui.header().classes(f"{HEADER} items-center gap-4 px-6"):
-        ui.label(TITLE).classes("text-lg font-bold")
+        with ui.link(target="/").classes("no-underline flex items-center gap-3"):  # a click leads to the dashboard
+            ui.image(LOGO).classes("w-8 h-8")
+            ui.label(TITLE).classes(f"{HEADER_TITLE} text-lg font-bold")
         ui.space()
         state_icon = ui.icon("circle").classes("text-sm")
         state_label = ui.label().classes("text-sm")
+        ui.badge(LLM_MODEL).props(f"color={MODEL_BADGE} outline")  # the model every agent's LLM is
 
     def show_state():
         state = system_state(agents)

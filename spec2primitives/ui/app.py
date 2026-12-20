@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from nicegui import app, ui
 
 from spec2primitives.agents.intelligent_product.product_agent import ProductAgent
-from spec2primitives.ui.layout import frame
+from spec2primitives.ui.layout import STATIC, frame
 from spec2primitives.ui.pages.dashboard import dashboard
 from spec2primitives.ui.pages.products import products
 from spec2primitives.ui.pages.resources import resources
@@ -16,6 +16,7 @@ from spec2primitives.ui.pages.resources import resources
 
 def create_pages(agents):
     """Register every page at http://localhost:8080. agents is the list ui_main.py fills."""
+    app.add_static_files("/static", STATIC)  # the site's own files, such as the logo
 
     @ui.page("/")
     def dashboard_page():
