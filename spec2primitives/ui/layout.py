@@ -15,6 +15,11 @@ SIDEBAR = "bg-slate-800"
 SIDEBAR_HEADING = "text-slate-400"
 LINK = "text-slate-200 hover:bg-slate-700"
 LINK_ICON = "text-slate-300"
+CARD_ICON = "text-slate-600"
+MUTED = "text-slate-500"
+
+# The colour of each state, as Quasar colour names: for the header's dot and the status badges.
+STATE_COLOURS = {"running": "green", "starting": "yellow", "stopped": "red"}
 
 # The sidebar's links: label, address, icon. A new page adds one line here.
 PAGES = [
@@ -23,12 +28,12 @@ PAGES = [
 
 
 def system_state(agents):
-    """Return the state shown in the header and its colour, read from the agents."""
+    """Return the state shown in the header, read from the agents."""
     if not agents:
-        return "Starting", "yellow"
+        return "starting"
     if all(agent.is_alive() for agent in agents):
-        return "Running", "green"
-    return "Stopped", "red"
+        return "running"
+    return "stopped"
 
 
 def frame(agents):
@@ -41,9 +46,9 @@ def frame(agents):
         state_label = ui.label().classes("text-sm")
 
     def show_state():
-        state, colour = system_state(agents)
-        state_icon.props(f"color={colour}")
-        state_label.text = state
+        state = system_state(agents)
+        state_icon.props(f"color={STATE_COLOURS[state]}")
+        state_label.text = state.capitalize()
 
     show_state()
     ui.timer(1.0, show_state)

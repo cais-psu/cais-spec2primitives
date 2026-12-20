@@ -1,0 +1,99 @@
+# TODO
+
+Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 9).
+
+Each item is one small code step: shown in the conversation first, written into the repository only after the author approves it, then added to the README table. "Decided" means the author said so on 2026-12-20. "Proposed" means Claude suggested it and the author has not confirmed it.
+
+## Where things stand
+
+- Steps 1 to 8 are on GitHub (`main`).
+- Step 9 (agent cards and status badges) is written but not committed.
+- Steps 8 and 9 were checked with stand-in agents on a spare port. They have not been seen with the real agents yet; restarting the app (Shift+F5, F5) is that test.
+- Step 10 (the system agent) was shown and tested in a scratch copy, and is not written. It is the next step.
+
+## 1. Chat that finds the right agent
+
+Decided: the operator types in one chat box and does not have to choose an agent. A new agent, `system`, receives the message and decides who answers: a resource, a product, or the system itself. This replaces the plan of 2026-12-06 in the README, where the product agent was the entry.
+
+- [ ] **Step 10: the system agent and its directory (next).** Tested in a scratch copy on 2026-12-20; the code is in that chat session.
+  - `agents/shared_information/system_agent.py`: `SystemAgent`, an `LlmAgent` named `system`. It holds `self.directory`, one line per running agent, and its `information()` is that directory. It holds no product's and no resource's information.
+  - `llm_agent.py`: `SYSTEM_JID = "system@localhost"`, and a `Register` behaviour that every agent runs once at start. It sends a message with metadata `type` = `register`, `name` and `kind` (the class name), and `describe()` as the body.
+  - `agent_creator.py`: `create_system()`. `ui_main.py`: the system agent starts first, so it is there when the others register.
+  - `ui/components/agent_card.py`: an icon for `SystemAgent`.
+  - `tests/check_system.py`: every agent with an LLM is in the directory, and asked "Which agents are running?" the system agent names each of them.
+  - Still open: an agent that stops is not removed from the directory. The `describe()` lines are thin; both robots have the same line.
+- [ ] **Step 11: conversation memory.** Proposed:
+  - Each agent remembers its own conversation: a short list of the last few messages it received and what it answered, given to its LLM with each new message.
+  - With "auto", every message passes through the system agent, so its list is the whole conversation.
+  - Nothing is saved to a file. The memory is gone at restart, and a "New conversation" button on the page clears it.
+  - The list is kept in this code, not in OpenAI's stored conversations, so a later change to Claude does not touch it.
+  - Every experiment run starts with an empty memory.
+  - This is not the journal scope's open item on runtime memory (done / doing / to do), which is about the state of the work.
+- [ ] **Step 12: "auto" and the clarification question.**
+  - The system agent reads the directory and the message, then passes the message on, answers it itself, or asks back.
+  - Decided: when the message has no subject and several agents fit (for example "What is the joint range" with two robots), the system agent asks a clarification question, such as "Which robot do you mean: `ur5e` or `xarm6`?". The operator can answer `both`.
+  - Proposed: it asks only when it has to. When nothing fits, it asks the operator and does not guess. Every reply is labelled with who answered. The choices can be buttons on the page. The agent picker stays, with "auto" as the default, for testing one agent directly.
+  - Needs step 11, so that the answer "ur5e" is connected to the open question.
+- [ ] **Step 13: agents can ask each other.** Proposed: each agent's LLM gets one tool, to ask another agent a question, with a limit on how many times a question is passed on. Needed for a question such as "can the ur5e grip the medium gear?", which takes the gear's size from the product and the gripper's opening from the robot. The matching step of the method uses the same mechanism.
+
+For the journal paper: the ontology could decide or check which agent answers (noted in the README on 2026-12-06), and a clarification question is a case of the human being asked only on exception, which the scripted answer key can answer in experiments.
+
+## 2. Website UI
+
+Decided: the site looks like the old `cais-spade-llm` site and stays organized, with no bridge. The five rules are in the README, step 8. The title stays "Penn State CAIS Lab Multi-Agent Manufacturing System".
+
+Proposed, before MuJoCo; each is one small step:
+
+- [ ] **Chat polish.** A waiting sign while the LLM answers. Formatted answers; today an answer shows raw, as in `**50 mm**`.
+- [ ] **Resources page**, `ui/pages/resources.py`: for each resource, its facts with value and source, the facts marked `missing`, and its primitives with what each needs and does.
+- [ ] **Products page**, `ui/pages/products.py`: the manual with a link that opens the PDF, and the list of CAD files. Optional: a 3D preview of a CAD part; NiceGUI's 3D scene loading an STL has not been tried here.
+- [ ] **Header extras.** The lab logo, and a badge with the model name where the old site had the mode badge.
+
+Later, when there is something to show:
+
+- [ ] Run and results page: the instruction, the ordered resource primitives with their sources, and the unmet requirements. Needs the method.
+- [ ] Message timeline: which agent said what to which. Needs agents talking to each other.
+- [ ] Simulation panel with the start button, `ui/components/simulation_controls.py`. Needs the MuJoCo scene.
+- [ ] Voice, `ui/components/voice.py` (README, "Plans for later").
+
+## 3. MuJoCo
+
+Proposed order. It does not depend on the LLM. It should come before the composition step, because the positions of the board and the parts come from MuJoCo's known poses (decided 2026-12-04).
+
+- [ ] Add `mujoco` to `requirements.txt` and `.venv`.
+- [ ] A model of each arm with its gripper: the UR5e with the OnRobot RG2, the xArm 6 with the UFACTORY xArm Gripper. The benchmark folder (`cais-spec2primitives-sim_benchmark`) has a UR5e scene generated from URDF to look at.
+- [ ] **Scene:** one UR5e and the board, loaded without a window, with the poses read back. Then the xArm 6 and the trays.
+- [ ] **Controller:** `resources/robot/ur5e/mujoco_controller.py` runs the four primitives. Run a hand-written list for the medium gear; this is also the worked example the README still owes.
+- [ ] The page's button to start and stop the simulation.
+- [ ] Settle the facts still `missing` in the two `primitives.json` files: `tcp_offset`, the gripper force, `named_poses`; for the xArm 6 also the closed gripper width.
+
+To know beforehand:
+
+- MuJoCo collides a mesh as its convex hull, so the board's holes and the gears' bores are solid unless the meshes are split. Attach and detach placement avoids this for the demonstration; low-level control is out of scope (decided 2026-12-15).
+- The README drops the simulation if it is not running by 7 February 2027.
+
+## 4. The method (the paper)
+
+Proposed order, following "Proposed method" in [CONFERENCE_PAPER_SCOPE.md](CONFERENCE_PAPER_SCOPE.md).
+
+- [ ] The product agent records the requirements for one instruction, such as "assemble the medium gear".
+- [ ] A CAD tool next to `tools/documents.py` (for example `tools/cad.py`). An STL cannot be given to the LLM like a PDF, so code measures each file (size, hole centres) and gives the LLM the numbers with the file as their source. The 34 STL files are in `spec2primitives/products/nist_task_board_1/cad/` since 2026-12-20.
+- [ ] Matching requirements to resources in plain data (`requires`, `provides`, `isRealizedBy`). The names of the capabilities are still an open decision in the conference scope.
+- [ ] The geometry function, and the resource agent's ordered list of resource primitives with a source for every value.
+- [ ] The plain checks, including "every quoted passage appears in the document". Today nothing checks an LLM's answer against the manual.
+- [ ] The result written to a file.
+- [ ] One example worked by hand (README, "Starting work", step 3). The checkpoint for it was 12 December 2026.
+
+Checkpoints in the README: 10 January 2027, the code reproduces one example end to end; 31 January, all examples and one comparison have been run; 1 March, submission to CASE 2027.
+
+## Suggested order
+
+Proposed on 2026-12-20; the author has decided only that step 10 is next.
+
+1. Step 10, the system agent.
+2. Steps 11 and 12, so that the chat needs no choosing.
+3. The rest of the UI in section 2.
+4. The MuJoCo scene.
+5. The method, with step 13 when the agents start to exchange requirements and offers.
+
+The UI and the chat make the system easier to use. Only sections 3 and 4 move the conference paper forward.

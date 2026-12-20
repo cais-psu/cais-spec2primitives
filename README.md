@@ -106,6 +106,7 @@ Changed on 2026-12-06 at the author's request: each resource now has its own fol
 cais-spec2primitives/
 ├── README.md, CONFERENCE_PAPER_SCOPE.md,
 │   JOURNAL_PAPER_SCOPE.md, RESOURCE_PRIMITIVES.md   the research scopes
+├── TODO.md                                the implementation steps still to do (written 2026-12-20)
 ├── requirements.txt                       code step 1: the Python packages; code step 5b added nicegui;
 │                                          6 added openai and python-dotenv
 ├── spec2primitives/                       CODE
@@ -131,16 +132,17 @@ cais-spec2primitives/
 │   ├── ui/                                THE WEBSITE: no bridge; it imports the agents, and nothing imports it
 │   │   ├── app.py                         code step 5b: the page, as in the old ui/app.py; 5d: adds the chat panel;
 │   │   │                                  8: only registers the pages (create_pages)
-│   │   ├── layout.py                      code step 8: the frame every page shares: header, sidebar, colours
+│   │   ├── layout.py                      code step 8: the frame every page shares: header, sidebar, colours;
+│   │   │                                  9: the state colours
 │   │   ├── pages/                         one file per page; a page only arranges components
-│   │   │   ├── dashboard.py               code step 8: "/", the agents and the chat
+│   │   │   ├── dashboard.py               code step 8: "/", the agents and the chat; 9: the agents as cards
 │   │   │   ├── resources.py               later: each resource's primitives (plan)
 │   │   │   └── products.py                later: each product's manuals and CAD files (plan)
 │   │   └── components/                    one file per reusable piece; knows nothing about pages
 │   │       ├── agent_chat.py              code step 5d: the chat panel; pick an agent, type, read the replies, as the old agent_chat.py;
 │   │       │                              later: an "auto" choice (plan)
-│   │       ├── agent_card.py              later: one agent's name, address and state (plan)
-│   │       ├── status_badge.py            later: a coloured badge for a state (plan)
+│   │       ├── agent_card.py              code step 9: one agent's icon, name, address and state
+│   │       ├── status_badge.py            code step 9: a coloured badge for a state
 │   │       ├── voice.py                   later: speech in and out through ElevenLabs (plan)
 │   │       └── simulation_controls.py     later: the MuJoCo start button, the old file name (plan)
 │   ├── tools/                             COMMON TOOLS: used by every agent, part of none; as tools/ in the old package
@@ -194,6 +196,7 @@ cais-spec2primitives/
 | 6 (done 2026-12-20) | `ask_llm()` in `llm_agent.py`, the one place the LLM is called: the `"chat"` inbox answers with the LLM's answer instead of `describe()`. The LLM is given three fixed rules (`RULES`), the agent's `instructions` and its `information()`. `information()` in `resource_agent.py` is the whole `primitives.json`; the product agent's is still its file names. The model is one setting, `LLM_MODEL`, now `gpt-6.1-terra`. The key is read from `.env` with `python-dotenv`; without a key the program stops at start. A failed call is answered with "LLM error: …", so the page does not stay silent. `openai` and `python-dotenv` in `requirements.txt`. `tests/check_chat.py` waits up to 60 seconds for the answers and fails on an LLM error. Each message is answered on its own; an agent does not remember earlier messages. | After F5, the operator asks an agent a question and its LLM answers from the agent's information, or says that it is missing. `.venv/bin/python -m tests.check_chat` now makes three paid LLM calls; on 2026-12-20 all three agents answered through `gpt-6.1-terra`. |
 | 7 (done 2026-12-20) | `tools/documents.py`, common to every agent: `pdf_files()` finds the PDF files in a folder and `as_base64()` writes one as text. `llm_agent.py` takes a `documents_folder`, keeps the files in `self.documents`, and `ask_llm()` sends them with each message, before the operator's text; the form OpenAI takes a file in stays in `llm_agent.py`. `product_agent.py` only names its product folder as its documents folder. `RULES` now names the documents. The whole PDF is sent, so the LLM gets the text and an image of each page. `tests/check_manual.py`. Moved out of the product agent at the author's request on 2026-12-20: document reading is a common tool, as `tools/document_evidence/` was in the old package. The CAD files are not read yet. Nothing checks the LLM's answer against the document yet. | After F5, the operator asks `nist_task_board_1` about the board and its LLM answers from `NIST_assembly_instructions.pdf`, or says that the answer is missing. `.venv/bin/python -m tests.check_manual` asks to what length the prismatic pegs are cut and passes when the reply contains "50"; one paid LLM call. Each message to the product agent sends the whole manual, about 15,700 input tokens. |
 | 8 (done 2026-12-20) | The website gets the look of the old `cais-spade-llm` site without its `ui/bridge.py`. `ui/layout.py`: `frame()` draws the header (the title "Penn State CAIS Lab Multi-Agent Manufacturing System" and a Running / Starting / Stopped dot) and the sidebar; `system_state()` reads the state from the agents; the colours are named there and nowhere else. `ui/pages/dashboard.py`: the agent list and the chat, moved from `ui/app.py` and put in two cards. `ui/app.py` only registers the pages; `create_page` became `create_pages`, also in `ui_main.py`. Rules agreed on 2026-12-20: no bridge, pages read the agents directly and act through the `User` agent; `ui/` imports the agents and nothing imports `ui/`; the website keeps no data of its own; one file, one job; colours in one place. The old header's logo and mode badge are left out for now. | After F5 the page has the dark header with the title and the state dot, the sidebar with the "dashboard" link, and the Agents and Chat cards. Nothing new works yet. Checked on 2026-12-20 with stand-in agents on a spare port, not yet with the real agents. |
+| 9 (done 2026-12-20) | `ui/components/status_badge.py` and `ui/components/agent_card.py`; `ui/pages/dashboard.py` draws a row of agent cards in place of the plain list, and draws them again only when an agent starts or stops. A card has the agent's icon, name, address and a "running" or "stopped" badge; the icon is chosen by the name of the agent's class, so the card does not import the agent classes. `ui/layout.py` names the state colours once (`STATE_COLOURS`), for the header's dot and the badges, and `system_state()` returns only the state. | After F5 the dashboard shows one card per agent, with a green or red badge. Checked on 2026-12-20 with stand-in agents on a spare port, not yet with the real agents. |
 
 Not in the map yet: the journal paper's ontology code and worker coordinator, the MuJoCo scene with both arms, the board and the tray, and the LLM prompts. The controllers have places in the map, but their names and contents are decided in their own step. `nist_task_board_1` is a proposed name, for the setup file, the product's folder and the product agent; the old code used `assembly_board-v1`.
 
