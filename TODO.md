@@ -68,7 +68,15 @@ Later, when there is something to show:
 
 - [ ] Run and results page: the instruction, the ordered resource primitives with their sources, and the unmet requirements. Needs the method.
 - [ ] Message timeline: which agent said what to which. Needs agents talking to each other; they do since step 13b, so this could be built now.
-- [ ] Simulation panel with the start button, `ui/components/simulation_controls.py`. Needs the MuJoCo scene.
+- [ ] **Control page**, `ui/pages/control.py`, with the simulation panel `ui/components/simulation_controls.py`. Needs the MuJoCo scene and the UR5e controller (section 3). Proposed by Claude on 2026-12-21, when the author asked whether to have the old framework's controls page and what happens when real control comes. The author asked for it to be written down here and has not decided it.
+  - One page for simulated and physical robots, not one page for each.
+  - Simulation: start, stop and reset the scene.
+  - Each robot's state: its joint angles, and whether its gripper is open or closed.
+  - Run one primitive by hand: pick `move_joints`, `move_cartesian`, `open_gripper` or `close_gripper`, fill in its parameters, and run it. The form is drawn from the robot's `primitives.json`. This takes the place of the old page's driving with the arrow keys.
+  - A badge on each robot: "simulation" or "physical".
+  - The page does not talk to MuJoCo. It sends a request through the User agent to the robot's agent, and the robot's agent runs the primitive on the controller it has. This is the website's rule that pages act through the User agent.
+  - Real control later: one more controller file for each robot, with the same four primitives (for the UR5e, through the author's own RTDE server); one setting for each robot that says which controller it uses; and on the page, a confirmation before a primitive runs on a physical robot, and a stop button.
+  - Not taken over from the old page (`ui/pages/control.py`, 8,091 lines): launching Gazebo variants, the form for the hardware IP addresses, the digital twin. MuJoCo runs inside the program, so there is nothing to launch or to clean up.
 - [ ] Voice, `ui/components/voice.py` (README, "Plans for later").
 
 ## 3. MuJoCo
@@ -79,7 +87,7 @@ Proposed order. It does not depend on the LLM. It should come before the composi
 - [ ] A model of each arm with its gripper: the UR5e with the OnRobot RG2, the xArm 6 with the UFACTORY xArm Gripper. The benchmark folder (`cais-spec2primitives-sim_benchmark`) has a UR5e scene generated from URDF to look at.
 - [ ] **Scene:** one UR5e and the board, loaded without a window, with the poses read back. Then the xArm 6 and the trays.
 - [ ] **Controller:** `resources/robot/ur5e/mujoco_controller.py` runs the four primitives. Run a hand-written list for the medium gear; this is also the worked example the README still owes.
-- [ ] The page's button to start and stop the simulation.
+- [ ] The page's button to start and stop the simulation. It is part of the control page proposed in section 2.
 - [ ] Settle the facts still `missing` in the two `primitives.json` files: `tcp_offset`, the gripper force, `named_poses`; for the xArm 6 also the closed gripper width.
 
 To know beforehand:
