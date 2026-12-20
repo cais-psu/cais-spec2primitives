@@ -2,6 +2,7 @@
 
 What the operator types goes out through the User agent (User.say), and the
 panel shows the User's chat_log, so the page never messages an agent itself.
+The "New conversation" button empties that log and what each agent remembers.
 """
 
 from nicegui import ui
@@ -36,6 +37,11 @@ def agent_chat(agents):
         await user.say(agent_picker.value, text_box.value)
         text_box.value = ""
 
+    def new_conversation():
+        """Empty the chat: the User's log, and what each agent remembers of the conversation."""
+        for agent in agents:
+            agent.forget()
+
     def update():
         """Every half second: list the agents that have started, and draw new messages."""
         nonlocal shown
@@ -51,6 +57,7 @@ def agent_chat(agents):
         agent_picker = ui.select({}, label="Agent", on_change=conversation.refresh).classes("w-64")
         text_box = ui.input("Message").classes("w-96").on("keydown.enter", send)
         ui.button("Send", on_click=send)
+        ui.button("New conversation", on_click=new_conversation).props("outline")
     with ui.column().classes("w-full max-w-3xl"):
         conversation()
     ui.timer(0.5, update)

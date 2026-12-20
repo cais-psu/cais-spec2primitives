@@ -1,15 +1,15 @@
 # TODO
 
-Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 10).
+Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 11).
 
 Each item is one small code step: shown in the conversation first, written into the repository only after the author approves it, then added to the README table. "Decided" means the author said so on 2026-12-20. "Proposed" means Claude suggested it and the author has not confirmed it.
 
 ## Where things stand
 
-- Steps 1 to 9 are on GitHub (`main`).
-- Step 10 (the central controller agent, CCA, and its directory) is written but not committed. `tests.check_cca` passed on 2026-12-20 on spare XMPP ports.
-- Steps 8 to 10 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
-- The chat is the current focus (said by the author on 2026-12-20). Step 11 (conversation memory) is the next step.
+- Steps 1 to 10 are on GitHub (`main`).
+- Step 11 (conversation memory) is written but not committed. `tests.check_memory` passed on 2026-12-20 on spare XMPP ports.
+- Steps 8 to 11 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
+- The chat is the current focus (said by the author on 2026-12-20). Step 12 ("auto" and the clarification question) is the next step.
 
 ## 1. Chat that finds the right agent
 
@@ -22,14 +22,15 @@ Decided: the operator types in one chat box and does not have to choose an agent
   - `ui/components/agent_card.py`: an icon for `CentralControllerAgent`.
   - `tests/check_cca.py`: every agent with an LLM is in the directory, and asked "Which agents are running?" the CCA names each of them.
   - Still open: an agent that stops is not removed from the directory. The `describe()` lines are thin; both robots have the same line.
-- [ ] **Step 11: conversation memory (next).** Proposed:
+- [x] **Step 11: conversation memory.** Written on 2026-12-20; README, code step 11. As proposed:
   - Each agent remembers its own conversation: a short list of the last few messages it received and what it answered, given to its LLM with each new message.
   - With "auto", every message passes through the CCA, so its list is the whole conversation.
   - Nothing is saved to a file. The memory is gone at restart, and a "New conversation" button on the page clears it.
   - The list is kept in this code, not in OpenAI's stored conversations, so a later change to Claude does not touch it.
   - Every experiment run starts with an empty memory.
   - This is not the journal scope's open item on runtime memory (done / doing / to do), which is about the state of the work.
-- [ ] **Step 12: "auto" and the clarification question.**
+  - Still open: a reply that is still being written when "New conversation" is pressed appears afterwards and is remembered (the waiting sign in section 2 is the place to settle it). The memory is one list per agent; when agents ask each other (step 13) an agent may need one list per partner.
+- [ ] **Step 12: "auto" and the clarification question (next).**
   - The CCA reads the directory and the message, then passes the message on, answers it itself, or asks back.
   - Decided: when the message has no subject and several agents fit (for example "What is the joint range" with two robots), the CCA asks a clarification question, such as "Which robot do you mean: `ur5e` or `xarm6`?". The operator can answer `both`.
   - Proposed: it asks only when it has to. When nothing fits, it asks the operator and does not guess. Every reply is labelled with who answered. The choices can be buttons on the page. The agent picker stays, with "auto" as the default, for testing one agent directly.

@@ -36,6 +36,10 @@ class User(Agent):
         self.chat_log.append((str(self.jid), to_jid, text))
         self.logger.info("[say] to %s: %s", to_jid, text)
 
+    def forget(self):
+        """Empty the chat log, for a new conversation."""
+        self.chat_log.clear()
+
     class _Chat(CyclicBehaviour):
         """The User's chat. say() sends through it, since in SPADE only a
         behaviour can send, and it keeps each reply in chat_log."""
