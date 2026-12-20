@@ -7,6 +7,7 @@ from nicegui import ui
 
 from spec2primitives.ui.layout import frame
 from spec2primitives.ui.pages.dashboard import dashboard
+from spec2primitives.ui.pages.resources import resources
 
 
 def create_pages(agents):
@@ -16,3 +17,8 @@ def create_pages(agents):
     def dashboard_page():
         frame(agents)
         dashboard(agents)
+
+    @ui.page("/resources")
+    def resources_page():
+        frame(agents)
+        resources(agents)

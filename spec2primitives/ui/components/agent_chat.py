@@ -3,10 +3,15 @@
 What the operator types goes out through the User agent (User.say), and the
 panel shows the User's chat_log, so the page never messages an agent itself.
 The "New conversation" button empties that log and what each agent remembers.
+
+The first choice in the agent picker is "auto", which is the central controller
+agent (CCA): it decides who answers. With "auto" the panel shows the whole
+conversation; with one agent picked, only what was said to and by that agent.
 """
 
 from nicegui import ui
 
+from spec2primitives.agents.shared_information.llm_agent import CCA_JID
 from spec2primitives.agents.shared_information.user import User
 
 
@@ -24,7 +29,7 @@ def agent_chat(agents):
             return
         names = {str(agent.jid): agent.agent_name for agent in agents}
         for sender, receiver, text in user.chat_log:
-            if agent_picker.value in (sender, receiver):
+            if agent_picker.value == CCA_JID or agent_picker.value in (sender, receiver):
                 ui.chat_message(text, name=names.get(sender, sender), sent=sender == str(user.jid))
 
     async def send():
@@ -45,9 +50,15 @@ def agent_chat(agents):
     def update():
         """Every half second: list the agents that have started, and draw new messages."""
         nonlocal shown
-        options = {str(agent.jid): agent.agent_name for agent in agents if not isinstance(agent, User)}
+        options = {
+            str(agent.jid): "auto" if str(agent.jid) == CCA_JID else agent.agent_name
+            for agent in agents
+            if not isinstance(agent, User)
+        }
         if options != agent_picker.options:
             agent_picker.set_options(options)
+        if agent_picker.value is None and CCA_JID in options:
+            agent_picker.set_value(CCA_JID)  # "auto" is the choice the page starts with
         user = find_user()
         if user is not None and len(user.chat_log) != shown:
             shown = len(user.chat_log)

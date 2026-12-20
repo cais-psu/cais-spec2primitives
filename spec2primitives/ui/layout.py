@@ -20,10 +20,12 @@ MUTED = "text-slate-500"
 
 # The colour of each state, as Quasar colour names: for the header's dot and the status badges.
 STATE_COLOURS = {"running": "green", "starting": "yellow", "stopped": "red"}
+MISSING = "orange"  # the badge of a fact that no source gives
 
 # The sidebar's links: label, address, icon. A new page adds one line here.
 PAGES = [
     ("dashboard", "/", "dashboard"),
+    ("resources", "/resources", "precision_manufacturing"),
 ]
 
 

@@ -1,15 +1,16 @@
 # TODO
 
-Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 11).
+Written on 2026-12-20 from the chat session of that day. It lists the implementation steps that are still to do, in the order suggested there. The steps that are done are in the code-step table of [README.md](README.md) (steps 1 to 14).
 
 Each item is one small code step: shown in the conversation first, written into the repository only after the author approves it, then added to the README table. "Decided" means the author said so on 2026-12-20. "Proposed" means Claude suggested it and the author has not confirmed it.
 
 ## Where things stand
 
-- Steps 1 to 10 are on GitHub (`main`).
-- Step 11 (conversation memory) is written but not committed. `tests.check_memory` passed on 2026-12-20 on spare XMPP ports.
-- Steps 8 to 11 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
-- The chat is the current focus (said by the author on 2026-12-20). Step 12 ("auto" and the clarification question) is the next step.
+- Steps 1 to 14 are on GitHub (`main`).
+- Steps 12 ("auto" and the clarification question), 13a (one agent asks another) and 13b (the LLM decides when to ask): `tests.check_auto`, `tests.check_ask` and `tests.check_asking` passed on 2026-12-20 on spare XMPP ports.
+- Step 14 (the resources page) was looked at on 2026-12-20 on a test page with agents that were not started.
+- Steps 8 to 14 have not been seen on the page with the real agents yet; restarting the app (Shift+F5, F5) is that test.
+- The numbered steps of section 1 (the chat) are done. Decided by the author on 2026-12-20: the web pages of section 2 come next, before the method.
 
 ## 1. Chat that finds the right agent
 
@@ -30,12 +31,19 @@ Decided: the operator types in one chat box and does not have to choose an agent
   - Every experiment run starts with an empty memory.
   - This is not the journal scope's open item on runtime memory (done / doing / to do), which is about the state of the work.
   - Still open: a reply that is still being written when "New conversation" is pressed appears afterwards and is remembered (the waiting sign in section 2 is the place to settle it). The memory is one list per agent; when agents ask each other (step 13) an agent may need one list per partner.
-- [ ] **Step 12: "auto" and the clarification question (next).**
+- [x] **Step 12: "auto" and the clarification question.** Written on 2026-12-20; README, code step 12.
   - The CCA reads the directory and the message, then passes the message on, answers it itself, or asks back.
   - Decided: when the message has no subject and several agents fit (for example "What is the joint range" with two robots), the CCA asks a clarification question, such as "Which robot do you mean: `ur5e` or `xarm6`?". The operator can answer `both`.
   - Proposed: it asks only when it has to. When nothing fits, it asks the operator and does not guess. Every reply is labelled with who answered. The choices can be buttons on the page. The agent picker stays, with "auto" as the default, for testing one agent directly.
   - Needs step 11, so that the answer "ur5e" is connected to the open question.
-- [ ] **Step 13: agents can ask each other.** Proposed: each agent's LLM gets one tool, to ask another agent a question, with a limit on how many times a question is passed on. Needed for a question such as "can the ur5e grip the medium gear?", which takes the gear's size from the product and the gripper's opening from the robot. The matching step of the method uses the same mechanism.
+  - As written: an agent that a message was passed on to answers the operator directly, so the CCA's memory holds the operator's messages and its own decisions, not the agents' answers. The CCA tells the operator "Passed on to ...". The CCA is the "auto" choice in the picker; there is no separate `cca` entry.
+  - [ ] Still to do: buttons on the page for the choices of a clarification question.
+  - [ ] Still to do: an agent that has stopped is removed from the directory; today a message passed on to it gets no answer.
+- [x] **Step 13: agents can ask each other.** As proposed: each agent's LLM gets one tool, to ask another agent a question, with a limit on how many times a question is passed on. Needed for a question such as "can the ur5e grip the medium gear?", which takes the gear's size from the product and the gripper's opening from the robot. The matching step of the method uses the same mechanism.
+  - [x] **Step 13a: the messaging.** Written on 2026-12-20; README, code step 13a. `ask_agent(jid, text)` sends a `question` and waits for the `answer`. A question is answered on its own, with no memory used or kept.
+  - [x] **Step 13b: the LLM decides when to ask.** Written on 2026-12-20; README, code step 13b. Each agent's LLM has the tool `ask_agent`; the CCA sends the directory to every agent; a question is passed on at most once, because an agent that is answering another agent cannot ask further.
+  - [ ] Still to do: an answer between agents is an LLM's sentence. The method needs the same `question` and `answer` messages to carry a fixed form (a requirement with `requires`, an offer with `provides`) that plain code can check.
+  - [ ] Still to do, small: an LLM sometimes asks an agent that has nothing to add; the product agent's manual is sent again in every round of the loop.
 
 For the journal paper: the ontology could decide or check which agent answers (noted in the README on 2026-12-06), and a clarification question is a case of the human being asked only on exception, which the scripted answer key can answer in experiments.
 
@@ -46,7 +54,7 @@ Decided: the site looks like the old `cais-spade-llm` site and stays organized, 
 Proposed, before MuJoCo; each is one small step:
 
 - [ ] **Chat polish.** A waiting sign while the LLM answers. Formatted answers; today an answer shows raw, as in `**50 mm**`.
-- [ ] **Resources page**, `ui/pages/resources.py`: for each resource, its facts with value and source, the facts marked `missing`, and its primitives with what each needs and does.
+- [x] **Resources page** (step 14, done 2026-12-20), `ui/pages/resources.py`: for each resource, its facts with value and source, the facts marked `missing`, and its primitives with what each needs and does. Left out, proposed by Claude: each fact's `note`, the file's `sources` list and `status` line, and `changes_from_the_old_code`.
 - [ ] **Products page**, `ui/pages/products.py`: the manual with a link that opens the PDF, and the list of CAD files. Optional: a 3D preview of a CAD part; NiceGUI's 3D scene loading an STL has not been tried here.
 - [ ] **Header extras.** The lab logo, and a badge with the model name where the old site had the mode badge.
 
