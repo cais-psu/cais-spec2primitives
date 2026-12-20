@@ -15,7 +15,7 @@ from pyjabber.server import Server
 from pyjabber.server_parameters import Parameters
 
 from spec2primitives import agent_creator
-from spec2primitives.ui.app import create_page
+from spec2primitives.ui.app import create_pages
 
 agents = []
 xmpp_server_task = None
@@ -60,7 +60,7 @@ async def stop_agents():
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
-    create_page(agents)
+    create_pages(agents)
     app.on_startup(start_agents)
     app.on_shutdown(stop_agents)
     ui.run(title="spec2primitives", host="127.0.0.1", reload=False)

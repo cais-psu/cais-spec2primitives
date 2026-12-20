@@ -9,6 +9,12 @@ __pycache__/
 # Confidential: never in any repository
 private/
 
+# API keys: never in any repository
+.env
+
 # Copyrighted papers and manuals; their sources are listed in
 # references/README.md and references/literatures/INDEX.md
 *.pdf
+
+# CAD files of the products: large; their source is listed in references/README.md
+spec2primitives/products/*/cad/

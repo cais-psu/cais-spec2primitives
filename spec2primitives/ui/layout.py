@@ -1,0 +1,57 @@
+"""The frame every page shares: the header, the sidebar and the colours.
+
+A page calls frame(agents) first and then draws its own content. The colours
+are named here, so the look of the whole site is changed in this one file.
+"""
+
+from nicegui import ui
+
+TITLE = "Penn State CAIS Lab Multi-Agent Manufacturing System"
+
+# The colours, as Tailwind classes. The header's and the sidebar's are those of the old ui/app.py.
+PAGE = "bg-slate-100"
+HEADER = "bg-slate-900 text-white"
+SIDEBAR = "bg-slate-800"
+SIDEBAR_HEADING = "text-slate-400"
+LINK = "text-slate-200 hover:bg-slate-700"
+LINK_ICON = "text-slate-300"
+
+# The sidebar's links: label, address, icon. A new page adds one line here.
+PAGES = [
+    ("dashboard", "/", "dashboard"),
+]
+
+
+def system_state(agents):
+    """Return the state shown in the header and its colour, read from the agents."""
+    if not agents:
+        return "Starting", "yellow"
+    if all(agent.is_alive() for agent in agents):
+        return "Running", "green"
+    return "Stopped", "red"
+
+
+def frame(agents):
+    """Draw the header and the sidebar. agents is the list ui_main.py fills."""
+    ui.query("body").classes(PAGE)
+    with ui.header().classes(f"{HEADER} items-center gap-4 px-6"):
+        ui.label(TITLE).classes("text-lg font-bold")
+        ui.space()
+        state_icon = ui.icon("circle").classes("text-sm")
+        state_label = ui.label().classes("text-sm")
+
+    def show_state():
+        state, colour = system_state(agents)
+        state_icon.props(f"color={colour}")
+        state_label.text = state
+
+    show_state()
+    ui.timer(1.0, show_state)
+
+    with ui.left_drawer(value=True).classes(SIDEBAR).props("width=240 bordered"):
+        ui.label("Navigation").classes(f"{SIDEBAR_HEADING} text-xs uppercase tracking-wider px-4 pt-4 pb-2")
+        for label, address, icon in PAGES:
+            with ui.link(target=address).classes("no-underline w-full"):
+                with ui.row().classes(f"{LINK} items-center no-wrap gap-3 px-4 py-2 rounded w-full"):
+                    ui.icon(icon).classes(LINK_ICON)
+                    ui.label(label).classes("text-sm")

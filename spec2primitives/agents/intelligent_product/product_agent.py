@@ -1,7 +1,8 @@
 """A product's agent, such as the agent of NIST Task Board #1.
 
 It knows its product's folder in spec2primitives/products/: the manuals,
-and the CAD files once they are added. Reading them is a later step.
+and the CAD files once they are added. The manuals are its documents, which
+its LLM reads with each message. Reading the CAD files is a later step.
 """
 
 from pathlib import Path
@@ -13,14 +14,14 @@ class ProductAgent(LlmAgent):
     """An agent that speaks for one product and knows its files."""
 
     def __init__(self, jid, password, *, name, product_folder, instructions=""):
-        super().__init__(jid, password, name=name, instructions=instructions)
+        super().__init__(jid, password, name=name, instructions=instructions, documents_folder=product_folder)
         self.product_folder = Path(product_folder)
         if not self.product_folder.is_dir():
             raise FileNotFoundError(f"No product folder at {self.product_folder}")
 
     def manuals(self):
         """Return the names of the PDF files in the product's folder."""
-        return sorted(path.name for path in self.product_folder.glob("*.pdf"))
+        return [path.name for path in self.documents]
 
     def cad_files(self):
         """Return the names of the files in the product's cad/ folder."""

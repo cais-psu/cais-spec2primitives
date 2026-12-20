@@ -25,6 +25,10 @@ class ResourceAgent(LlmAgent):
         """The resource's primitives: its answer to a chat message until the LLM is added."""
         return "primitives: " + ", ".join(self.primitive_names())
 
+    def information(self):
+        """Everything in the resource's primitives.json, as text for its LLM."""
+        return json.dumps(self.description, indent=2)
+
     async def setup(self):
         """Report ready, as every agent does, then list the primitives."""
         await super().setup()

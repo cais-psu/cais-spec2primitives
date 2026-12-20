@@ -106,7 +106,8 @@ Changed on 2026-12-06 at the author's request: each resource now has its own fol
 cais-spec2primitives/
 ├── README.md, CONFERENCE_PAPER_SCOPE.md,
 │   JOURNAL_PAPER_SCOPE.md, RESOURCE_PRIMITIVES.md   the research scopes
-├── requirements.txt                       code step 1: the Python packages; code step 5b added nicegui
+├── requirements.txt                       code step 1: the Python packages; code step 5b added nicegui;
+│                                          6 added openai and python-dotenv
 ├── spec2primitives/                       CODE
 │   ├── __init__.py                        code step 1
 │   ├── __main__.py                        code step 1: the entry file (python -m spec2primitives);
@@ -117,20 +118,33 @@ cais-spec2primitives/
 │   ├── agents/
 │   │   ├── shared_information/
 │   │   │   ├── llm_agent.py               code step 1: LlmAgent, the SPADE agent the others build on;
-│   │   │   │                              5c: answers "chat" with "chat_reply"; later: the one place the LLM is called
+│   │   │   │                              5c: answers "chat" with "chat_reply"; 6: ask_llm(), the one place the LLM is called;
+│   │   │   │                              7: sends the agent's documents with each message
 │   │   │   └── user.py                    code step 5a: User, the human operator's agent; 5c: say() and chat_log
 │   │   ├── intelligent_product/
-│   │   │   └── product_agent.py           code step 3: ProductAgent, holds the product's manuals
+│   │   │   └── product_agent.py           code step 3: ProductAgent, holds the product's manuals;
+│   │   │                                  7: names its folder as its documents folder
 │   │   └── resource_agent/
-│   │       ├── resource_agent.py          code step 2: ResourceAgent, holds one resource's primitives
+│   │       ├── resource_agent.py          code step 2: ResourceAgent, holds one resource's primitives;
+│   │       │                              6: information(), the whole primitives.json for its LLM
 │   │       └── robot_agent.py             code step 2: RobotAgent, a ResourceAgent that is a robot arm
-│   ├── ui/
-│   │   ├── app.py                         code step 5b: the page, as in the old ui/app.py; 5d: adds the chat panel
-│   │   └── components/
+│   ├── ui/                                THE WEBSITE: no bridge; it imports the agents, and nothing imports it
+│   │   ├── app.py                         code step 5b: the page, as in the old ui/app.py; 5d: adds the chat panel;
+│   │   │                                  8: only registers the pages (create_pages)
+│   │   ├── layout.py                      code step 8: the frame every page shares: header, sidebar, colours
+│   │   ├── pages/                         one file per page; a page only arranges components
+│   │   │   ├── dashboard.py               code step 8: "/", the agents and the chat
+│   │   │   ├── resources.py               later: each resource's primitives (plan)
+│   │   │   └── products.py                later: each product's manuals and CAD files (plan)
+│   │   └── components/                    one file per reusable piece; knows nothing about pages
 │   │       ├── agent_chat.py              code step 5d: the chat panel; pick an agent, type, read the replies, as the old agent_chat.py;
 │   │       │                              later: an "auto" choice (plan)
+│   │       ├── agent_card.py              later: one agent's name, address and state (plan)
+│   │       ├── status_badge.py            later: a coloured badge for a state (plan)
 │   │       ├── voice.py                   later: speech in and out through ElevenLabs (plan)
 │   │       └── simulation_controls.py     later: the MuJoCo start button, the old file name (plan)
+│   ├── tools/                             COMMON TOOLS: used by every agent, part of none; as tools/ in the old package
+│   │   └── documents.py                   code step 7: finds the PDF files in a folder and writes one as text for the LLM
 │   ├── initialization/                    AGENT SETUP ONLY: which agents start
 │   │   ├── products/
 │   │   │   └── nist_task_board_1.json     code step 3
@@ -151,7 +165,8 @@ cais-spec2primitives/
 │   └── products/                          DATA: one folder per product; read by the product agent; no controller
 │       └── nist_task_board_1/
 │           ├── NIST_assembly_instructions.pdf
-│           └── cad/                       the NIST CAD files; to be added by the author; the source of part dimensions
+│           └── cad/                       the NIST CAD files, the source of part dimensions: 34 STL files, copied on
+│                                          2026-12-20 and not in git; their source is in references/README.md
 ├── references/                            FOR THE PAPERS ONLY: never read by the code; see references/README.md
 │   ├── products/                          the order with the hand-written processPlan: the reference result
 │   ├── resources/                         robot, printer and material manuals; the source of each primitives.json
@@ -160,7 +175,9 @@ cais-spec2primitives/
 │   └── literatures/                       papers, listed in INDEX.md
 ├── private/                               CONFIDENTIAL: listed in .gitignore, never in any repository
 └── tests/                                 added when a step has logic worth checking, such as the plain checks
-    └── check_chat.py                      code step 5c: every agent answers a chat message (python -m tests.check_chat)
+    ├── check_chat.py                      code step 5c: every agent answers a chat message (python -m tests.check_chat);
+    │                                      6: waits for the LLM's answers
+    └── check_manual.py                    code step 7: the product agent answers from its manual (python -m tests.check_manual)
 ```
 
 | Code step | Files | What can be run afterwards |
@@ -174,6 +191,9 @@ cais-spec2primitives/
 | 5b (done 2026-12-07) | `ui_main.py` starts NiceGUI, and in its loop the XMPP server and the agents; `ui/app.py`; `nicegui` in `requirements.txt`; the `ui/terminal.py` placeholder is removed. The XMPP server takes over Ctrl+C when it starts, so `ui_main.py` gives it back to NiceGUI. The page listens on 127.0.0.1 only, since NiceGUI's default is every network address. | F5 opens the page in the browser, which lists the running agents. Ctrl+C or Shift+F5 stops the agents and the XMPP server. No messages yet. |
 | 5c (done 2026-12-07) | A `"chat"` inbox in `llm_agent.py` that answers with a `"chat_reply"`, from `describe()` until the LLM is added; `describe()` in `resource_agent.py` and `product_agent.py`; `chat_log`, `say()` and a chat behaviour in `user.py`; `tests/check_chat.py`. A reply has its own type, as in the old code (`plan_safety_check` → `plan_safety_result`), so two agents chatting cannot answer each other's answers forever. `say()` sends through the User's behaviour, since in SPADE 4 only a behaviour can send. Split from the planned code step 5c on 2026-12-07, to keep the steps small. | `.venv/bin/python -m tests.check_chat` sends "Who are you?" to every agent; each replies with its primitives or its files, and the exchange shows in the terminal. Exit code 0 when all reply. |
 | 5d (done 2026-12-07) | `ui/components/agent_chat.py`; `ui/app.py` adds the chat panel. The panel sends through `User.say()` and shows `User.chat_log`, so the page never messages an agent itself. The dropdown fills as the agents start, and the messages are redrawn only when the log grows. | After F5, the operator picks an agent on the page, types, and reads its reply. The reply is still `describe()`, whatever is typed, until the LLM is connected. |
+| 6 (done 2026-12-20) | `ask_llm()` in `llm_agent.py`, the one place the LLM is called: the `"chat"` inbox answers with the LLM's answer instead of `describe()`. The LLM is given three fixed rules (`RULES`), the agent's `instructions` and its `information()`. `information()` in `resource_agent.py` is the whole `primitives.json`; the product agent's is still its file names. The model is one setting, `LLM_MODEL`, now `gpt-6.1-terra`. The key is read from `.env` with `python-dotenv`; without a key the program stops at start. A failed call is answered with "LLM error: …", so the page does not stay silent. `openai` and `python-dotenv` in `requirements.txt`. `tests/check_chat.py` waits up to 60 seconds for the answers and fails on an LLM error. Each message is answered on its own; an agent does not remember earlier messages. | After F5, the operator asks an agent a question and its LLM answers from the agent's information, or says that it is missing. `.venv/bin/python -m tests.check_chat` now makes three paid LLM calls; on 2026-12-20 all three agents answered through `gpt-6.1-terra`. |
+| 7 (done 2026-12-20) | `tools/documents.py`, common to every agent: `pdf_files()` finds the PDF files in a folder and `as_base64()` writes one as text. `llm_agent.py` takes a `documents_folder`, keeps the files in `self.documents`, and `ask_llm()` sends them with each message, before the operator's text; the form OpenAI takes a file in stays in `llm_agent.py`. `product_agent.py` only names its product folder as its documents folder. `RULES` now names the documents. The whole PDF is sent, so the LLM gets the text and an image of each page. `tests/check_manual.py`. Moved out of the product agent at the author's request on 2026-12-20: document reading is a common tool, as `tools/document_evidence/` was in the old package. The CAD files are not read yet. Nothing checks the LLM's answer against the document yet. | After F5, the operator asks `nist_task_board_1` about the board and its LLM answers from `NIST_assembly_instructions.pdf`, or says that the answer is missing. `.venv/bin/python -m tests.check_manual` asks to what length the prismatic pegs are cut and passes when the reply contains "50"; one paid LLM call. Each message to the product agent sends the whole manual, about 15,700 input tokens. |
+| 8 (done 2026-12-20) | The website gets the look of the old `cais-spade-llm` site without its `ui/bridge.py`. `ui/layout.py`: `frame()` draws the header (the title "Penn State CAIS Lab Multi-Agent Manufacturing System" and a Running / Starting / Stopped dot) and the sidebar; `system_state()` reads the state from the agents; the colours are named there and nowhere else. `ui/pages/dashboard.py`: the agent list and the chat, moved from `ui/app.py` and put in two cards. `ui/app.py` only registers the pages; `create_page` became `create_pages`, also in `ui_main.py`. Rules agreed on 2026-12-20: no bridge, pages read the agents directly and act through the `User` agent; `ui/` imports the agents and nothing imports `ui/`; the website keeps no data of its own; one file, one job; colours in one place. The old header's logo and mode badge are left out for now. | After F5 the page has the dark header with the title and the state dot, the sidebar with the "dashboard" link, and the Agents and Chat cards. Nothing new works yet. Checked on 2026-12-20 with stand-in agents on a spare port, not yet with the real agents. |
 
 Not in the map yet: the journal paper's ontology code and worker coordinator, the MuJoCo scene with both arms, the board and the tray, and the LLM prompts. The controllers have places in the map, but their names and contents are decided in their own step. `nist_task_board_1` is a proposed name, for the setup file, the product's folder and the product agent; the old code used `assembly_board-v1`.
 
@@ -181,7 +201,7 @@ Not in the map yet: the journal paper's ontology code and worker coordinator, th
 
 Stated by the author on 2026-12-06 as plans, to be built step by step later, each shown in the conversation before it is written. For now the operator chats by keyboard on the browser page.
 
-- **LLM.** For now OpenAI's GPT 6.2 Terra, as the author asked; its exact API model ID is to be confirmed from OpenAI's model list when the LLM step is built. Later Claude Opus 5.5 (`claude-opus-5-5`). The LLM is called in one place, in `llm_agent.py`, so changing the model changes one setting and no agent. API keys are kept in environment variables, never in git. For the papers: the exact model ID is recorded with every result; each run is repeated, because the same input can give different answers; and a subset is repeated with the second model, to show whether results depend on the LLM. Only manuals and the agents' own data are sent to the LLM, never anything from `private/`.
+- **LLM.** For now OpenAI's GPT-6.1 Terra (`gpt-6.1-terra`), chosen by the author on 2026-12-20 when the LLM step was built. This replaces "GPT 6.2 Terra", recorded on 2026-12-06, which is not in OpenAI's model list; there the 6.2 model is GPT-6.2 Sol. Later Claude Opus 5.5 (`claude-opus-5-5`). The LLM is called in one place, in `llm_agent.py`, so changing the model changes one setting and no agent. API keys are kept in environment variables, never in git. For the papers: the exact model ID is recorded with every result; each run is repeated, because the same input can give different answers; and a subset is repeated with the second model, to show whether results depend on the LLM. Only manuals and the agents' own data are sent to the LLM, never anything from `private/`.
 - **Voice.** Speech in and out through ElevenLabs (speech-to-text and text-to-speech), in `ui/components/voice.py`. Typing stays available. Spoken words become the same text that typing gives, so the agents do not change. Audio and reply text are sent to ElevenLabs.
 - **Automatic choice of agent.** An "auto" choice in the chat's agent picker, later the default. The message goes to the product agent, whose LLM reads every agent's `describe()`, asks the agents that can answer, and replies to the operator. No new agent is added, and the `User` agent stays without an LLM. For the journal paper, the ontology could look up or check which agent should answer, which is one more place for the comparison with and without the ontology.
 - **MuJoCo start button.** On the page, in `ui/components/simulation_controls.py`, the old file name.
