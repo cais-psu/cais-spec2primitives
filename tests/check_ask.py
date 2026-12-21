@@ -12,7 +12,7 @@ import logging
 import sys
 
 from spec2primitives import ui_main
-from spec2primitives.agents.shared_information import llm_agent
+from spec2primitives.agents.communication import agent_to_agent
 
 
 async def check():
@@ -22,7 +22,7 @@ async def check():
 
     answer = await ur5e.ask_agent(str(xarm6.jid), "What is your reach?")
     remembered = len(ur5e.conversation) + len(xarm6.conversation)
-    llm_agent.ANSWER_WAIT = 3  # do not wait a minute for an agent that is not there
+    agent_to_agent.ANSWER_WAIT = 3  # do not wait a minute for an agent that is not there
     nobody = await ur5e.ask_agent("nobody@localhost", "What is your reach?")
     await ui_main.stop_agents()
 

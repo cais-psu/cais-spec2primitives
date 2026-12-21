@@ -8,7 +8,7 @@ from pathlib import Path
 
 from nicegui import ui
 
-from spec2primitives.agents.shared_information.llm_agent import LLM_MODEL
+from spec2primitives.settings import LLM_MODEL
 
 TITLE = "Penn State CAIS Lab Multi-Agent Manufacturing System"
 
@@ -31,13 +31,14 @@ MUTED = "text-slate-500"
 # The colour of each state, as Quasar colour names: for the header's dot and the status badges.
 STATE_COLOURS = {"running": "green", "starting": "yellow", "stopped": "red"}
 MISSING = "orange"  # the badge of a fact that no source gives
-PART = "#94a3b8"  # a CAD part in the 3D view
+PART = "#94a3b8"  # a CAD part, or a link of a robot, in a 3D view
 
 # The sidebar's links: label, address, icon. A new page adds one line here.
 PAGES = [
     ("dashboard", "/", "dashboard"),
     ("resources", "/resources", "precision_manufacturing"),
     ("products", "/products", "inventory_2"),
+    ("control", "/control", "gamepad"),
 ]
 
 

@@ -1,0 +1,9 @@
+{
+  "xarm6": {
+    "type": "robot",
+    "jid": "xarm6@localhost",
+    "password": "none",
+    "primitives_file": "spec2primitives/resources/robot/xarm6/primitives.json",
+    "instructions_file": "spec2primitives/initialization/resources/robots/robot_xarm6_instructions.txt"
+  }
+}

@@ -3,6 +3,7 @@
     "type": "product",
     "jid": "nist_task_board_1@localhost",
     "password": "none",
-    "product_folder": "spec2primitives/products/nist_task_board_1"
+    "product_folder": "spec2primitives/products/nist_task_board_1",
+    "instructions_file": "spec2primitives/initialization/products/nist_task_board_1_instructions.txt"
   }
 }

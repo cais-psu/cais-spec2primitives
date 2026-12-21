@@ -1,8 +1,0 @@
-{
-  "ur5e": {
-    "type": "robot",
-    "jid": "ur5e@localhost",
-    "password": "none",
-    "primitives_file": "spec2primitives/resources/robot/ur5e/primitives.json"
-  }
-}

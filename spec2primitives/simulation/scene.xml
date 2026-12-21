@@ -1,0 +1,47 @@
+<mujoco model="scene">
+  <!-- The scene: what stands where. Two tables side by side, the UR5e on one and the xArm 6 on the other,
+       as in the old Gazebo setup, cais-spade-llm ros2/cais_lab_robotics: worlds/table_spec2primitives.world
+       and launch/xarm6_ur5e_gazebo.launch.py. Lengths are in metres, angles in degrees. -->
+  <!-- How MuJoCo works out each step. With "implicitfast" it takes a motor's braking into account within the step.
+       With its usual way, a motor on a light joint, such as a wrist, shakes. -->
+  <option integrator="implicitfast"/>
+
+  <asset>
+    <model name="table" file="models/table.xml"/>
+    <model name="ur5e" file="../resources/robot/ur5e/mujoco_model.xml"/>
+    <model name="xarm6" file="../resources/robot/xarm6/mujoco_model.xml"/>
+  </asset>
+  <worldbody>
+    <geom name="floor" type="plane" size="2 2 0.1"/>  <!-- 4 m by 4 m, at height 0 -->
+
+    <!-- The two tables. Each is 0.8 m deep, so they touch along the line y = 0. -->
+    <frame pos="0 0.40 0">
+      <attach model="table" body="table" prefix="table_1_"/>
+    </frame>
+    <frame pos="0 -0.40 0">
+      <attach model="table" body="table" prefix="table_2_"/>
+    </frame>
+
+    <!-- The UR5e with its RG2 gripper, on table 1: its base 6 mm above the table's top, turned half a turn. -->
+    <frame pos="0 0.50 1.021" euler="0 0 180">
+      <attach model="ur5e" body="base_link" prefix="ur5e_"/>
+    </frame>
+
+    <!-- The xArm 6 with its xArm Gripper, on table 2, placed the same way. -->
+    <frame pos="0 -0.50 1.021" euler="0 0 180">
+      <attach model="xarm6" body="link_base" prefix="xarm6_"/>
+    </frame>
+  </worldbody>
+
+  <!-- The pose the simulation starts in and is reset to, one line for each robot.
+       The UR5e: its six joint angles in radians, from its base to its wrist, the old launch file's home pose
+       (UR5E_HOME_RAD), the arm bent over the table with its tool pointing down. Then the RG2, open: how far it is
+       open in metres (finger_width), and the angles of its six finger joints, which follow from that number as
+       the RG2's URDF says: 0.785398 - 10.384705 * 0.11 = -0.35692, with its sign for each joint.
+       The xArm 6: its six joint angles, the old launch file's home pose, its tool pointing down too.
+       Then the xArm Gripper, open: its six finger joints at 0. -->
+  <keyframe>
+    <key name="home" qpos="1.637161 -2.150816 2.028921 -1.452287 -1.561075 1.637331  0.11 -0.35692 -0.35692 0.35692 0.35692 -0.35692 0.35692
+                           -1.572631 -1.054702 -0.385494 0.000322 1.440603 -1.572544  0 0 0 0 0 0"/>
+  </keyframe>
+</mujoco>

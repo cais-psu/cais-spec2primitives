@@ -15,8 +15,8 @@ which agent is meant, the answers it offers are drawn as buttons.
 
 from nicegui import ui
 
-from spec2primitives.agents.shared_information.llm_agent import CCA_JID
 from spec2primitives.agents.shared_information.user import User
+from spec2primitives.settings import CCA_JID
 from spec2primitives.ui.layout import MUTED
 
 

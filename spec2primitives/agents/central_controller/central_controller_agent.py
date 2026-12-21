@@ -9,60 +9,45 @@ The operator's messages come to the CCA first. For each one its LLM decides
 who answers: the message is passed on to one or more agents, or the CCA
 answers it itself, or the CCA asks the operator which agent is meant. An agent
 that a message was passed on to answers the operator directly.
+
+Its instructions, which tell its LLM how to decide, are not in this file. They
+are a text file that its setup in initialization/ names.
 """
 
 import json
 
-from openai import OpenAIError
+from anthropic import AnthropicError
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
 from spade.template import Template
 
 from spec2primitives.agents.shared_information.llm_agent import LlmAgent
 
-INSTRUCTIONS = (
-    "You are the central controller agent (CCA). You speak for the system as a whole. "
-    "The information below is the directory: "
-    "one line for each agent that is running, with what it says about itself.\n"
-    "The operator's messages come to you first. For each message, decide who answers it:\n"
-    '- "pass_on": the message is about a resource or a product, and it is clear which. '
-    'Put the names of the agents in "agents", exactly as in the directory, '
-    'and the operator\'s message in "text", in the operator\'s own words.\n'
-    "An agent can ask the other agents. So a message that needs the facts of several agents together, "
-    "such as a comparison between robots, or whether a robot can handle a part, goes to one agent only: "
-    "the one it is mainly about, or any one of those compared. "
-    "Name several agents only when the operator wants each one's own answer.\n"
-    '- "answer": the message is about the system as a whole, such as which agents are running. '
-    'Put your answer in "text".\n'
-    '- "ask": the message does not say which resource or product it is about, and more than one agent fits, or none does. '
-    'Do not choose for the operator. Put one short question in "text" that names the agents that fit, '
-    'and put the names of those agents in "agents", exactly as in the directory.\n'
-    "When the operator answers your question, with one name, several names, or a word such as both or all, "
-    'pass on the message the question was about, not the operator\'s answer.'
-)
 
-# The form of the LLM's decision. "agents" is who gets the message with "pass_on", and who fits with "ask".
-DECISION = {
-    "type": "json_schema",
-    "name": "decision",
-    "strict": True,
-    "schema": {
-        "type": "object",
-        "properties": {
-            "action": {"type": "string", "enum": ["pass_on", "answer", "ask"]},
-            "agents": {"type": "array", "items": {"type": "string"}},
-            "text": {"type": "string"},
+def decision_form(names):
+    """The form of the LLM's decision. "agents" is who gets the message with "pass_on", and who fits with "ask".
+
+    Only the names given can be written in "agents", so the LLM cannot write an address or a name that is not running.
+    """
+    return {
+        "type": "json_schema",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["pass_on", "answer", "ask"]},
+                "agents": {"type": "array", "items": {"type": "string", "enum": names} if names else {"type": "string"}},
+                "text": {"type": "string"},
+            },
+            "required": ["action", "agents", "text"],
+            "additionalProperties": False,
         },
-        "required": ["action", "agents", "text"],
-        "additionalProperties": False,
-    },
-}
+    }
 
 
 class CentralControllerAgent(LlmAgent):
     """The agent that knows which agents are running, and decides who answers the operator."""
 
-    def __init__(self, jid, password, *, name="cca", instructions=INSTRUCTIONS):
+    def __init__(self, jid, password, *, instructions, name="cca"):
         super().__init__(jid, password, name=name, instructions=instructions)
 
     def describe(self):
@@ -73,7 +58,8 @@ class CentralControllerAgent(LlmAgent):
 
     async def decide(self, text):
         """Ask the LLM who answers text. Returns the decision: its "action", "agents" and "text"."""
-        return json.loads(await self.ask_llm(text, form=DECISION))
+        others = [name for name in self.addresses if name != self.agent_name]
+        return json.loads(await self.ask_llm(text, form=decision_form(others)))
 
     async def setup(self):
         """Listen for registrations first, then start as every agent does, which registers this agent too."""
@@ -111,7 +97,7 @@ class CentralControllerAgent(LlmAgent):
             reply.set_metadata("type", "chat_reply")
             try:
                 decision = await self.agent.decide(message.body)
-            except OpenAIError as error:
+            except AnthropicError as error:
                 self.agent.logger.error("[llm] %s", error)
                 reply.body = f"LLM error: {error}"
                 await self.send(reply)

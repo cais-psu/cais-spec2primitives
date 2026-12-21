@@ -1,0 +1,6 @@
+{
+  "cca": {
+    "password": "none",
+    "instructions_file": "spec2primitives/initialization/cca_instructions.txt"
+  }
+}

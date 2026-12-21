@@ -1,77 +1,46 @@
 """The SPADE agent that every other agent in this framework builds on.
 
-It has a name and instructions, reports when it is ready, and answers each
-"chat" message with a "chat_reply". The answer comes from the LLM, which is
-called in one place: ask_llm(). With each message the LLM is given the agent's
-information() as text, its documents as PDF files, and the conversation so
-far, which it remembers in self.conversation. When it starts, it registers
-with the central controller agent (CCA), so that the system knows it is running.
+It has a name and instructions, and its LLM is called in one place: ask_llm().
+With each message the LLM is given the agent's information() as text, its
+documents as PDF files, and the conversation so far (self.conversation).
 
-An agent can also ask another agent: ask_agent() sends a "question" and waits
-for the "answer". A question is answered on its own: the conversation with the
-operator is not used for it, and nothing of it is remembered.
+When it starts, it registers with the central controller agent (CCA), so that
+the system knows it is running. The CCA sends every agent the directory, so
+each agent knows who is running.
 
-The CCA sends every agent the directory, so each agent knows who is running.
-While it answers the operator, an agent's LLM can ask the other agents through
-one tool, ask_agent. An agent that is answering another agent's question
-cannot ask further, so a question is passed on at most once.
+How an agent communicates is in agents/communication/, one file for each way:
+with the operator (human_to_agent.py), with itself (self_communication.py),
+with another agent (agent_to_agent.py) and with several agents at once
+(agent_to_multiple_agents.py).
 """
 
 import json
 import logging
-import uuid
 
+from anthropic import AnthropicError, AsyncAnthropic
 from dotenv import load_dotenv
-from openai import AsyncOpenAI, OpenAIError
 from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour, OneShotBehaviour
 from spade.message import Message
 from spade.template import Template
 
+from spec2primitives.agents.communication.agent_to_agent import ASK_TOOL, AgentToAgent
+from spec2primitives.agents.communication.agent_to_multiple_agents import AgentToMultipleAgents
+from spec2primitives.agents.communication.human_to_agent import HumanToAgent
+from spec2primitives.agents.communication.self_communication import SelfCommunication
+from spec2primitives.agents.prompts import ASK_RULE, NO_MORE_ASKS, RULES
+from spec2primitives.settings import CCA_JID, LLM_EFFORT, LLM_MODEL, MAX_ASKS, MAX_TOKENS
 from spec2primitives.tools.documents import as_base64, pdf_files
 
-LLM_MODEL = "gpt-6.1-terra"  # the one setting that chooses the model
-CCA_JID = "cca@localhost"  # the central controller agent (CCA), which every agent registers with
-MEMORY_LENGTH = 10  # how many exchanges (a message and its answer) an agent remembers
-ANSWER_WAIT = 60  # how many seconds an agent waits for another agent's answer
-MAX_ASKS = 3  # how many times an LLM can ask other agents before it has to answer
-
-RULES = (
-    "Answer only from the information below and the documents you are given. "
-    "Use every name exactly as it is written there. "
-    "If the answer is not there, say that it is missing. Do not guess."
-)
-ASK_RULE = (
-    "A fact that another agent holds is not missing: ask that agent with the ask_agent tool, "
-    "and say in your answer which agent each fact came from."
-)
-
-# The one tool an LLM is given: to ask another agent.
-ASK_TOOL = {
-    "type": "function",
-    "name": "ask_agent",
-    "description": "Ask another agent a question and get its answer.",
-    "strict": True,
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "agent": {"type": "string", "description": "The agent's name, exactly as in the list of the other agents."},
-            "question": {
-                "type": "string",
-                "description": "The question, complete in itself. The other agent does not see this conversation.",
-            },
-        },
-        "required": ["agent", "question"],
-        "additionalProperties": False,
-    },
-}
-
 load_dotenv()  # reads the keys in the repository's .env file into the environment
-llm = AsyncOpenAI()  # takes OPENAI_API_KEY from the environment
+llm = AsyncAnthropic()  # takes ANTHROPIC_API_KEY from the environment
 
 
-class LlmAgent(Agent):
-    """A SPADE agent with a name and the instructions for its LLM."""
+class LlmAgent(HumanToAgent, SelfCommunication, AgentToAgent, AgentToMultipleAgents, Agent):
+    """A SPADE agent with a name and the instructions for its LLM.
+
+    How it communicates comes from HumanToAgent, SelfCommunication, AgentToAgent and AgentToMultipleAgents.
+    """
 
     def __init__(self, jid, password, *, name, instructions="", documents_folder=None):
         super().__init__(jid, password)
@@ -104,67 +73,48 @@ class LlmAgent(Agent):
             f"{self.instructions}\n"
             f"Information:\n{self.information()}"
         )
-        settings = {"model": LLM_MODEL}
+        settings = {"model": LLM_MODEL, "max_tokens": MAX_TOKENS, "output_config": {"effort": LLM_EFFORT}}
         if form:
-            settings["text"] = {"format": form}
+            settings["output_config"]["format"] = form
         others = [line for name, line in self.directory.items() if name != self.agent_name]
         if may_ask and others:
             instructions += f"\n{ASK_RULE}\nThe other agents:\n" + "\n".join(others)
             settings["tools"] = [ASK_TOOL]
 
         content = [
-            {"type": "input_file", "filename": path.name, "file_data": f"data:application/pdf;base64,{as_base64(path)}"}
+            {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": as_base64(path)}}
             for path in self.documents
         ]
-        content.append({"type": "input_text", "text": text})
-        items = (self.conversation if memory else []) + [{"role": "user", "content": content}]
+        content.append({"type": "text", "text": text})
+        messages = (self.conversation if memory else []) + [{"role": "user", "content": content}]
 
         asks = 0
         while True:
-            response = await llm.responses.create(instructions=instructions, input=items, **settings)
-            requests = [item for item in response.output if item.type == "function_call"]
+            response = await llm.messages.create(system=instructions, messages=messages, **settings)
+            requests = [block for block in response.content if block.type == "tool_use"]
             if not requests:
                 break
-            # The LLM asked other agents. Its requests go back to it, each with the answer it got.
-            items += response.output
+            # The LLM asked other agents. Its requests go back to it unchanged, then the answer to each.
+            messages.append({"role": "assistant", "content": response.content})
+            answers = []
             for request in requests:
-                asked = json.loads(request.arguments)
-                answer = await self.ask_by_name(asked["agent"], asked["question"])
-                items.append({"type": "function_call_output", "call_id": request.call_id, "output": answer})
+                answer = await self.ask_by_name(request.input["agent"], request.input["question"])
+                answers.append({"type": "tool_result", "tool_use_id": request.id, "content": answer})
             asks += 1
             if asks == MAX_ASKS:
-                settings["tool_choice"] = "none"  # the limit is reached: the LLM has to answer now
+                # The limit is reached. The LLM is stopped from asking again, and told so, so that it answers now.
+                settings["tool_choice"] = {"type": "none"}
+                answers.append({"type": "text", "text": NO_MORE_ASKS})
+            messages.append({"role": "user", "content": answers})
 
         self.logger.info("[llm] answered by %s", response.model)
+        if response.stop_reason != "end_turn":
+            # The LLM declined ("refusal") or ran out of room ("max_tokens"). Handled like a call that failed.
+            raise AnthropicError(f"the LLM stopped without a full answer: {response.stop_reason}")
+        answer = "".join(block.text for block in response.content if block.type == "text")  # its thinking is left out
         if memory:
-            self.remember(text, response.output_text)
-        return response.output_text
-
-    async def ask_by_name(self, name, question):
-        """What the ask_agent tool does: ask the agent with this name. Returns its answer, as text for the LLM."""
-        if name not in self.addresses or name == self.agent_name:
-            # A plain check: an LLM can ask only an agent that is in the directory.
-            return f"There is no other agent named {name}."
-        answer = await self.ask_agent(self.addresses[name], question)
-        return answer if answer is not None else f"{name} did not answer."
-
-    def remember(self, text, answer):
-        """Keep one exchange as text, without the documents, and drop the oldest beyond MEMORY_LENGTH."""
-        self.conversation.append({"role": "user", "content": text})
-        self.conversation.append({"role": "assistant", "content": answer})
-        del self.conversation[: -2 * MEMORY_LENGTH]
-
-    def forget(self):
-        """Empty the memory, for a new conversation."""
-        self.conversation.clear()
-
-    async def ask_agent(self, jid, text):
-        """Ask another agent a question. Returns its answer, or None if none came within ANSWER_WAIT seconds."""
-        question = self.Question(jid, text)
-        # Only the answer with this question's thread reaches the behaviour.
-        self.add_behaviour(question, Template(thread=question.thread, metadata={"type": "answer"}))
-        await question.join()
-        return question.answer
+            self.remember(text, answer)
+        return answer
 
     async def setup(self):
         """SPADE calls this once the agent has connected to the XMPP server."""
@@ -184,27 +134,6 @@ class LlmAgent(Agent):
             message.set_metadata("kind", type(self.agent).__name__)
             await self.send(message)
 
-    class ChatInbox(CyclicBehaviour):
-        """Answers each "chat" message, one at a time."""
-
-        async def run(self):
-            message = await self.receive(timeout=1)
-            if message is None:
-                return
-            self.agent.logger.info("[chat] from %s: %s", message.sender, message.body)
-            reply = message.make_reply()
-            reply.set_metadata("type", "chat_reply")
-            if message.get_metadata("reply_to"):
-                # The CCA passed this message on: the answer goes to the one who asked.
-                reply.to = message.get_metadata("reply_to")
-            try:
-                reply.body = await self.agent.ask_llm(message.body, may_ask=True)
-            except OpenAIError as error:
-                # Tell the operator, so that a failed call is not a silence on the page.
-                self.agent.logger.error("[llm] %s", error)
-                reply.body = f"LLM error: {error}"
-            await self.send(reply)
-
     class DirectoryInbox(CyclicBehaviour):
         """Keeps the directory the CCA sends: who is running, and the address of each."""
 
@@ -213,42 +142,3 @@ class LlmAgent(Agent):
             if message is None:
                 return
             self.agent.directory, self.agent.addresses = json.loads(message.body)
-
-    class QuestionInbox(CyclicBehaviour):
-        """Answers each "question" from another agent, one at a time and each on its own.
-
-        It answers without asking other agents, so a question is passed on at most once.
-        """
-
-        async def run(self):
-            message = await self.receive(timeout=1)
-            if message is None:
-                return
-            self.agent.logger.info("[question] from %s: %s", message.sender, message.body)
-            reply = message.make_reply()  # keeps the thread, which the asking agent waits on
-            reply.set_metadata("type", "answer")
-            try:
-                reply.body = await self.agent.ask_llm(message.body, memory=False)
-            except OpenAIError as error:
-                self.agent.logger.error("[llm] %s", error)
-                reply.body = f"LLM error: {error}"
-            await self.send(reply)
-
-    class Question(OneShotBehaviour):
-        """Sends one "question" to another agent and waits for the "answer" with the same thread."""
-
-        def __init__(self, jid, text):
-            super().__init__()
-            self.jid = jid
-            self.text = text
-            self.thread = uuid.uuid4().hex  # a new mark for each question, which its answer carries too
-            self.answer = None
-
-        async def run(self):
-            message = Message(to=self.jid, body=self.text, thread=self.thread)
-            message.set_metadata("type", "question")
-            await self.send(message)
-            self.agent.logger.info("[ask] to %s: %s", self.jid, self.text)
-            reply = await self.receive(timeout=ANSWER_WAIT)
-            if reply is not None:
-                self.answer = reply.body

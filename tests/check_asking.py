@@ -14,8 +14,8 @@ import logging
 import sys
 
 from spec2primitives import ui_main
-from spec2primitives.agents.shared_information.llm_agent import CCA_JID
 from spec2primitives.agents.shared_information.user import User
+from spec2primitives.settings import CCA_JID
 
 
 async def check():

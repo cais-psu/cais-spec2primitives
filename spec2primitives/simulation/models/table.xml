@@ -1,0 +1,15 @@
+<mujoco model="table">
+  <!-- One table: a top of 1.5 m by 0.8 m, 0.03 m thick, with its upper face 1.015 m high, on four legs.
+       The sizes are those of the old Gazebo model, cais-spade-llm ros2/cais_lab_robotics/models/table/model.sdf.
+       MuJoCo takes half of each length: half of 1.5, 0.8 and 0.03 for the top; the radius and half of 1.0 for a leg.
+       A shape in group 2 is shown on the control page. -->
+  <worldbody>
+    <body name="table">
+      <geom name="top" type="box" size="0.75 0.4 0.015" pos="0 0 1.0" rgba="0.76 0.51 0.27 1" group="2"/>
+      <geom name="front_left_leg" type="cylinder" size="0.02 0.5" pos="0.68 0.38 0.5" rgba="0.7 0.7 0.7 1" group="2"/>
+      <geom name="front_right_leg" type="cylinder" size="0.02 0.5" pos="0.68 -0.38 0.5" rgba="0.7 0.7 0.7 1" group="2"/>
+      <geom name="back_right_leg" type="cylinder" size="0.02 0.5" pos="-0.68 -0.38 0.5" rgba="0.7 0.7 0.7 1" group="2"/>
+      <geom name="back_left_leg" type="cylinder" size="0.02 0.5" pos="-0.68 0.38 0.5" rgba="0.7 0.7 0.7 1" group="2"/>
+    </body>
+  </worldbody>
+</mujoco>

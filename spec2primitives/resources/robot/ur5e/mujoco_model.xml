@@ -1,0 +1,198 @@
+<mujoco model="ur5e">
+  <compiler angle="radian" meshdir="meshes"/>
+
+  <default>
+    <default class="rg2_main"/>
+  </default>
+
+  <asset>
+    <mesh name="base" content_type="model/stl" file="base.stl"/>
+    <mesh name="shoulder" content_type="model/stl" file="shoulder.stl"/>
+    <mesh name="upperarm" content_type="model/stl" file="upperarm.stl"/>
+    <mesh name="forearm" content_type="model/stl" file="forearm.stl"/>
+    <mesh name="wrist1" content_type="model/stl" file="wrist1.stl"/>
+    <mesh name="wrist2" content_type="model/stl" file="wrist2.stl"/>
+    <mesh name="wrist3" content_type="model/stl" file="wrist3.stl"/>
+    <mesh name="base_display_0" content_type="model/stl" file="base_display_0.stl"/>
+    <mesh name="base_display_1" content_type="model/stl" file="base_display_1.stl"/>
+    <mesh name="shoulder_display_0" content_type="model/stl" file="shoulder_display_0.stl"/>
+    <mesh name="shoulder_display_1" content_type="model/stl" file="shoulder_display_1.stl"/>
+    <mesh name="shoulder_display_2" content_type="model/stl" file="shoulder_display_2.stl"/>
+    <mesh name="upperarm_display_0" content_type="model/stl" file="upperarm_display_0.stl"/>
+    <mesh name="upperarm_display_1" content_type="model/stl" file="upperarm_display_1.stl"/>
+    <mesh name="upperarm_display_2" content_type="model/stl" file="upperarm_display_2.stl"/>
+    <mesh name="upperarm_display_3" content_type="model/stl" file="upperarm_display_3.stl"/>
+    <mesh name="forearm_display_0" content_type="model/stl" file="forearm_display_0.stl"/>
+    <mesh name="forearm_display_1" content_type="model/stl" file="forearm_display_1.stl"/>
+    <mesh name="forearm_display_2" content_type="model/stl" file="forearm_display_2.stl"/>
+    <mesh name="forearm_display_3" content_type="model/stl" file="forearm_display_3.stl"/>
+    <mesh name="wrist1_display_0" content_type="model/stl" file="wrist1_display_0.stl"/>
+    <mesh name="wrist1_display_1" content_type="model/stl" file="wrist1_display_1.stl"/>
+    <mesh name="wrist1_display_2" content_type="model/stl" file="wrist1_display_2.stl"/>
+    <mesh name="wrist2_display_0" content_type="model/stl" file="wrist2_display_0.stl"/>
+    <mesh name="wrist2_display_1" content_type="model/stl" file="wrist2_display_1.stl"/>
+    <mesh name="wrist2_display_2" content_type="model/stl" file="wrist2_display_2.stl"/>
+    <mesh name="wrist3_display_0" content_type="model/stl" file="wrist3_display_0.stl"/>
+    <mesh name="rg2_base_link" content_type="model/stl" file="base_link.stl"/>
+    <mesh name="rg2_outer_knuckle" content_type="model/stl" file="outer_knuckle.stl"/>
+    <mesh name="rg2_inner_knuckle" content_type="model/stl" file="inner_knuckle.stl"/>
+    <mesh name="rg2_inner_finger" content_type="model/stl" file="inner_finger.stl"/>
+    <mesh name="rg2_base_link_display_0" content_type="model/stl" file="base_link_display_0.stl"/>
+    <mesh name="rg2_outer_knuckle_display_0" content_type="model/stl" file="outer_knuckle_display_0.stl"/>
+    <mesh name="rg2_inner_knuckle_display_0" content_type="model/stl" file="inner_knuckle_display_0.stl"/>
+    <mesh name="rg2_inner_finger_display_0" content_type="model/stl" file="inner_finger_display_0.stl"/>
+  </asset>
+
+  <worldbody>
+    <body name="base_link">
+      <body name="base_link_inertia" quat="0 0 0 1">
+        <inertial pos="0 0 0" quat="0.5 0.5 -0.5 0.5" mass="4" diaginertia="0.0072 0.00443333 0.00443333"/>
+        <geom pos="0 0 0" quat="0 0 0 1" type="mesh" group="3" mesh="base"/>
+        <geom pos="0 0 0" quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.278431 0.278431 0.278431 1" mesh="base_display_0"/>
+        <geom pos="0 0 0" quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.0331025 0.0331025 0.0331025 1" mesh="base_display_1"/>
+        <body name="shoulder_link" pos="0 0 0.1625">
+          <inertial pos="0 -0.00193 -0.02561" quat="0.73527 -0.287588 0.218944 0.573354" mass="3.761" diaginertia="0.00703079 0.0070003 0.00602478"/>
+          <joint name="shoulder_pan_joint" range="-6.28319 6.28319" actuatorfrcrange="-150 150"/>
+          <geom quat="0 0 0 1" type="mesh" group="3" mesh="shoulder"/>
+          <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.278431 0.278431 0.278431 1" mesh="shoulder_display_0"/>
+          <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.0331025 0.0331025 0.0331025 1" mesh="shoulder_display_1"/>
+          <geom pos="0 0 0" quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.490196 0.678431 0.8 1" mesh="shoulder_display_2"/>
+          <body name="upper_arm_link" quat="0.707107 0.707107 0 0">
+            <inertial pos="-0.2125 0 0.11336" quat="0.500275 0.499641 0.500368 0.499716" mass="8.058" diaginertia="0.333881 0.332472 0.0150588"/>
+            <joint name="shoulder_lift_joint" range="-6.28319 6.28319" actuatorfrcrange="-150 150"/>
+            <geom pos="0 0 0.138" quat="0.5 0.5 -0.5 -0.5" type="mesh" group="3" mesh="upperarm"/>
+            <geom pos="0 0 0.138" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.490196 0.678431 0.8 1" mesh="upperarm_display_0"/>
+            <geom pos="0 0 0.138" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.278431 0.278431 0.278431 1" mesh="upperarm_display_1"/>
+            <geom pos="0 0 0.138" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.0331025 0.0331025 0.0331025 1" mesh="upperarm_display_2"/>
+            <geom pos="0 0 0.138" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.820392 0.820392 0.820392 1" mesh="upperarm_display_3"/>
+            <body name="forearm_link" pos="-0.425 0 0">
+              <inertial pos="-0.2422 0 0.0265" quat="0.501301 0.498381 0.510711 0.489375" mass="2.846" diaginertia="0.0787927 0.0785102 0.00397103"/>
+              <joint name="elbow_joint" range="-3.14159 3.14159" actuatorfrcrange="-150 150"/>
+              <geom pos="0 0 0.007" quat="0.5 0.5 -0.5 -0.5" type="mesh" group="3" mesh="forearm"/>
+              <geom pos="0 0 0.007" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.278431 0.278431 0.278431 1" mesh="forearm_display_0"/>
+              <geom pos="0 0 0.007" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.0331025 0.0331025 0.0331025 1" mesh="forearm_display_1"/>
+              <geom pos="0 0 0.007" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.820392 0.820392 0.820392 1" mesh="forearm_display_2"/>
+              <geom pos="0 0 0.007" quat="0.5 0.5 -0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.490196 0.678431 0.8 1" mesh="forearm_display_3"/>
+              <body name="wrist_1_link" pos="-0.3922 0 0.1333">
+                <inertial pos="0 -0.01634 -0.0018" quat="0.482884 0.875621 0.0101018 -0.00281819" mass="1.37" diaginertia="0.00165502 0.00142363 0.00119868"/>
+                <joint name="wrist_1_joint" range="-6.28319 6.28319" actuatorfrcrange="-28 28"/>
+                <geom pos="0 0 -0.127" quat="0.707107 0.707107 0 0" type="mesh" group="3" mesh="wrist1"/>
+                <geom pos="0 0 -0.127" quat="0.707107 0.707107 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.278431 0.278431 0.278431 1" mesh="wrist1_display_0"/>
+                <geom pos="0 0 -0.127" quat="0.707107 0.707107 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.490196 0.678431 0.8 1" mesh="wrist1_display_1"/>
+                <geom pos="0 0 -0.127" quat="0.707107 0.707107 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.0331025 0.0331025 0.0331025 1" mesh="wrist1_display_2"/>
+                <body name="wrist_2_link" pos="0 -0.0997 -2.04488e-11" quat="0.707107 0.707107 0 0">
+                  <inertial pos="0 0.01634 -0.0018" quat="0.759847 0.649632 -0.0119443 0.0216264" mass="1.3" diaginertia="0.00135637 0.00128607 0.00095814"/>
+                  <joint name="wrist_2_joint" range="-6.28319 6.28319" actuatorfrcrange="-28 28"/>
+                  <geom pos="0 0 -0.0997" quat="1 0 0 0" type="mesh" group="3" mesh="wrist2"/>
+                  <geom pos="0 0 -0.0997" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.278431 0.278431 0.278431 1" mesh="wrist2_display_0"/>
+                  <geom pos="0 0 -0.0997" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.490196 0.678431 0.8 1" mesh="wrist2_display_1"/>
+                  <geom pos="0 0 -0.0997" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.0331025 0.0331025 0.0331025 1" mesh="wrist2_display_2"/>
+                  <body name="wrist_3_link" pos="0 0.0996 -2.04283e-11" quat="0.707107 -0.707107 0 0">
+                    <inertial pos="0 0 -0.001159" quat="0.0048234 0.706235 -0.0143444 0.707816" mass="0.365" diaginertia="0.000257573 0.000189069 0.000186938"/>
+                    <joint name="wrist_3_joint" range="-6.28319 6.28319" actuatorfrcrange="-28 28"/>
+                    <geom pos="0 0 -0.0989" quat="0.707107 0.707107 0 0" type="mesh" group="3" mesh="wrist3"/>
+                    <geom pos="0 0 -0.0989" quat="0.707107 0.707107 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.820392 0.820392 0.820392 1" mesh="wrist3_display_0"/>
+                    <body name="ft_frame" quat="0 1 0 0"/>
+                    <body name="flange" quat="0.5 -0.5 -0.5 -0.5">
+                      <body name="tool0" quat="0.5 0.5 0.5 0.5">
+                        <frame quat="0.707107 0 0 -0.707107">
+                          <body name="rg2_onrobot_base_link">
+                            <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.78" diaginertia="0.001002 0.000999 0.000999"/>
+                            <geom type="mesh" group="3" rgba="0.8 0.8 0.8 1" mesh="rg2_base_link"/>
+                            <geom type="mesh" contype="0" conaffinity="0" group="2" rgba="0.8 0.8 0.8 1" mesh="rg2_base_link_display_0"/>
+                            <body name="rg2_gripper_tcp" pos="0 0 0.218"/>
+                            <body name="rg2_finger_width_mock_link">
+                              <inertial pos="0 0 0" mass="0.001" diaginertia="1e-06 1e-06 1e-06"/>
+                              <joint name="rg2_finger_width" type="slide" range="0 0.11" actuatorfrcrange="-40 40" armature="0.005"/>
+                            </body>
+                            <body name="rg2_left_outer_knuckle" pos="0 -0.017178 0.125797">
+                              <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.05" diaginertia="0.001002 0.000999 0.000999"/>
+                              <joint name="rg2_finger_joint" range="-0.558505 0.785398" actuatorfrcrange="-1000 1000" armature="0.005" axis="-1 0 0"/>
+                              <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.8 0.8 1" mesh="rg2_outer_knuckle"/>
+                              <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.8 0.8 0.8 1" mesh="rg2_outer_knuckle_display_0"/>
+                              <body name="rg2_left_inner_finger" pos="0 -0.039592 0.038177">
+                                <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.05" diaginertia="0.001002 0.000999 0.000999"/>
+                                <joint name="rg2_left_inner_finger_joint" range="-0.872665 0.872665" actuatorfrcrange="-1000 1000" armature="0.005" axis="1 0 0"/>
+                                <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.1 0.1 0.1 1" mesh="rg2_inner_finger"/>
+                                <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1 0.1 0.1 1" mesh="rg2_inner_finger_display_0"/>
+                                <body name="rg2_left_finger_tip" pos="0 0.019 0.038"/>
+                              </body>
+                            </body>
+                            <body name="rg2_left_inner_knuckle" pos="0 -0.007678 0.142297">
+                              <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.05" diaginertia="0.001002 0.000999 0.000999"/>
+                              <joint name="rg2_left_inner_knuckle_joint" range="-0.785398 0.785398" actuatorfrcrange="-1000 1000" armature="0.005" axis="1 0 0"/>
+                              <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.8 0.8 1" mesh="rg2_inner_knuckle"/>
+                              <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.8 0.8 0.8 1" mesh="rg2_inner_knuckle_display_0"/>
+                            </body>
+                            <body name="rg2_right_outer_knuckle" pos="0 0.017178 0.125797" quat="0 0 0 1">
+                              <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.05" diaginertia="0.001002 0.000999 0.000999"/>
+                              <joint name="rg2_right_outer_knuckle_joint" range="-0.785398 0.785398" actuatorfrcrange="-1000 1000" armature="0.005" axis="1 0 0"/>
+                              <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.8 0.8 1" mesh="rg2_outer_knuckle"/>
+                              <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.8 0.8 0.8 1" mesh="rg2_outer_knuckle_display_0"/>
+                              <body name="rg2_right_inner_finger" pos="0 -0.039592 0.038177">
+                                <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.05" diaginertia="0.001002 0.000999 0.000999"/>
+                                <joint name="rg2_right_inner_finger_joint" range="-0.872665 0.872665" actuatorfrcrange="-1000 1000" armature="0.005" axis="1 0 0"/>
+                                <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.1 0.1 0.1 1" mesh="rg2_inner_finger"/>
+                                <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.1 0.1 0.1 1" mesh="rg2_inner_finger_display_0"/>
+                                <body name="rg2_right_finger_tip" pos="0 0.019 0.038"/>
+                              </body>
+                            </body>
+                            <body name="rg2_right_inner_knuckle" pos="0 0.007678 0.142297" quat="0 0 0 -1">
+                              <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.05" diaginertia="0.001002 0.000999 0.000999"/>
+                              <joint name="rg2_right_inner_knuckle_joint" range="-0.785398 0.785398" actuatorfrcrange="-1000 1000" armature="0.005" axis="1 0 0"/>
+                              <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.8 0.8 0.8 1" mesh="rg2_inner_knuckle"/>
+                              <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.8 0.8 0.8 1" mesh="rg2_inner_knuckle_display_0"/>
+                            </body>
+                          </body>
+                        </frame>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="base" quat="0 0 0 1"/>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="base_link_inertia" body2="shoulder_link"/>
+    <exclude body1="rg2_left_outer_knuckle" body2="rg2_left_inner_finger"/>
+    <exclude body1="rg2_left_outer_knuckle" body2="rg2_left_inner_knuckle"/>
+    <exclude body1="rg2_left_outer_knuckle" body2="rg2_right_outer_knuckle"/>
+    <exclude body1="rg2_left_outer_knuckle" body2="rg2_right_inner_finger"/>
+    <exclude body1="rg2_left_outer_knuckle" body2="rg2_right_inner_knuckle"/>
+    <exclude body1="rg2_left_inner_finger" body2="rg2_left_inner_knuckle"/>
+    <exclude body1="rg2_left_inner_finger" body2="rg2_right_outer_knuckle"/>
+    <exclude body1="rg2_left_inner_finger" body2="rg2_right_inner_finger"/>
+    <exclude body1="rg2_left_inner_finger" body2="rg2_right_inner_knuckle"/>
+    <exclude body1="rg2_left_inner_knuckle" body2="rg2_right_outer_knuckle"/>
+    <exclude body1="rg2_left_inner_knuckle" body2="rg2_right_inner_finger"/>
+    <exclude body1="rg2_left_inner_knuckle" body2="rg2_right_inner_knuckle"/>
+    <exclude body1="rg2_right_outer_knuckle" body2="rg2_right_inner_finger"/>
+    <exclude body1="rg2_right_outer_knuckle" body2="rg2_right_inner_knuckle"/>
+    <exclude body1="rg2_right_inner_finger" body2="rg2_right_inner_knuckle"/>
+  </contact>
+
+  <equality>
+    <joint joint1="rg2_finger_joint" joint2="rg2_finger_width" polycoef="0.785398 -10.3847 0 0 0"/>
+    <joint joint1="rg2_left_inner_knuckle_joint" joint2="rg2_finger_joint" polycoef="0 -1 0 0 0"/>
+    <joint joint1="rg2_left_inner_finger_joint" joint2="rg2_finger_joint"/>
+    <joint joint1="rg2_right_outer_knuckle_joint" joint2="rg2_finger_joint" polycoef="0 -1 0 0 0"/>
+    <joint joint1="rg2_right_inner_knuckle_joint" joint2="rg2_finger_joint" polycoef="0 -1 0 0 0"/>
+    <joint joint1="rg2_right_inner_finger_joint" joint2="rg2_finger_joint"/>
+  </equality>
+
+  <actuator>
+    <general name="shoulder_pan_joint" joint="shoulder_pan_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="shoulder_lift_joint" joint="shoulder_lift_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="elbow_joint" joint="elbow_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="wrist_1_joint" joint="wrist_1_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="wrist_2_joint" joint="wrist_2_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="wrist_3_joint" joint="wrist_3_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="rg2_finger_joint" joint="rg2_finger_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+  </actuator>
+</mujoco>

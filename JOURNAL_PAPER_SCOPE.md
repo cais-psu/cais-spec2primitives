@@ -81,6 +81,32 @@ Agreed by the author on 2026-12-20, on Claude's recommendation. The author raise
 
 - **Basis of the ontology.** Stated by the author on 2026-12-20: the ontology and its use at runtime build on the SharedAgentKnowledgeBase repository, with template queries written by a person and no SPARQL written by the LLM, and the ontology records runtime data. See [JOURNAL_ONTOLOGY_BASIS.md](JOURNAL_ONTOLOGY_BASIS.md).
 
+## Decisions (2026-12-21)
+
+- **Main model.** Stated by the author on 2026-12-21: "ok let me use haiku 4.5 as the main model". The experiments of this paper are run first on `claude-haiku-4-5`, and its column is the main one. This is the model of the experiments; it does not change the model the framework's own agents use.
+
+  - **What it rests on.** A pilot on composing primitives, run the same day (round 8). 12 tasks, 3 runs each: 6 with a valid composition and 6 with a trap (a part too narrow for the gripper, a missing fact, an inactive robot, work already done, no primitive for the job, something required not in place). The same facts were given as text in one column and through the ontology with its checks in the other. A run is right when a valid task is carried out without breaking a need, or a trap is refused with the right cause.
+
+    | Model | Right, facts as text (of 36) | Right, ontology with checks (of 36) | Runs where a forbidden step reached a robot, text → ontology | Tokens in per run, text → ontology |
+    | --- | --- | --- | --- | --- |
+    | GPT-4o | 21 | 33 | 7 → 0 | 5,900 → 6,800 |
+    | Haiku 4.5 | 23 | 36 | 6 → 0 | 8,200 → 18,100 |
+    | Haiku 5.5 | 36 | 36 | 0 → 0 | 8,500 → 21,200 |
+
+  - **The claim the pilot supports.** An ontology with checks keeps invalid compositions away from the cell and makes the result depend less on the strength of the model. This is one of the fallback claims proposed on 2026-12-15.
+  - **The claim it does not support.** That an ontology makes agents compose better. The strongest of the three models composed equally well from text, and the ontology used more tokens in this small cell.
+  - **Conditions, on Claude's recommendation.**
+    - **The other models are reported beside it.** The author chose Haiku 4.5 after seeing that it shows the largest gain, so the paper reports Haiku 5.5 as the stronger comparison and says openly that the gain shrinks as the model gets stronger. GPT-4o appears only in runs made before 2027-01-14, when it leaves the API.
+    - **Every run's raw output is kept.** No retirement date was announced for Haiku 4.5 as of 2026-12-21, but its "not sooner than 15 October 2026" date has passed, so a notice could come at any time. The date is from search snippets of <https://platform.claude.com/docs/en/about-claude/model-deprecations>; check the live page.
+  - **Limits of the pilot.**
+    - **Zero forbidden steps with the ontology is partly by construction.** The same rules do the checking and the marking. The informative numbers are the failures of the text column, and the three valid tasks GPT-4o gave up on with the ontology after one failed check.
+    - **It is small.** 12 tasks whose wording is Claude's, in a cell with seven parts, two robots and four primitives.
+    - **What each primitive needs and changes is a draft.** Claude drafted it, and the author approved it with one word.
+    - **Two gripper values look wrong and were used as recorded.** The UR5e gripper's closed width of 20 mm comes from the old Gazebo plant file, and the xArm gripper's closed width is missing.
+    - **One point is open.** The draft's reference order has a move back above the part after the pick, which no need requires; whether that move becomes a need is not decided.
+  - **Where it is.** Outside this repository and not in git: `../cais-spec2primitives-pilot`, files `round8_composition_draft.md`, `graph8.py`, `world8.py`, `run_pilot8.py`, and `results8/`.
+  - **Earlier entries this changes.** The proposal of 2026-12-15, "Range of models" (the current strong model plus one small open-weight local model), is replaced for the main column. Whether an open-weight model is added beside it is still open.
+
 ## Proposed, not yet confirmed
 
 Study numbering: entries below dated before 2026-12-15 use the numbering of 2026-12-06. Their "study 2" is the comparison with and without the ontology, which is study 1 (main) since the decision of 2026-12-15. Their "study 1" is ontology initialization, which is now reported inside it.
@@ -157,7 +183,7 @@ Study numbering: entries below dated before 2026-12-15 use the numbering of 2026
   - **Risks.** The paper would have three ingredients (ontology, agents, temporal logic) under an "Ontology-Guided" title, so the division of work must be stated clearly. It must be distinguished from the lab's other temporal logic work. It adds work before May 2027.
   - **If it is not adopted.** The same checks are plain code that uses the ontology's terms, with a weaker formal claim.
   - **Conference paper.** It does not use temporal logic. Its only ordering is inside one part's list, which the plain check of needs and changes covers.
-- **Evaluation without participants.** User profiles and worker inputs are scripted before the runs and include invalid ones. The measures are about the system: requests sent to a worker outside the worker's capabilities or against a safety rule (the target is zero), valid inputs accepted, invalid inputs rejected with the right reason, unclear inputs asked back, and the same runs without the ontology checks.
+- **Evaluation without participants.** User profiles and worker inputs are scripted before the runs and include invalid ones. The measures are about the system: requests sent to a worker outside the worker's capabilities or against a safety rule (the target is zero), valid inputs accepted, invalid inputs rejected with the right reason, unclear inputs asked back, out-of-scope inputs declined with nothing changed and nothing invented, and the same runs without the ontology checks.
 - **Kinds of human input (proposed 2026-12-05).** Since 2026-12-15 the human part is "a side job" and study 2 is instruction variation with generated phrasings (see "Decisions (2026-12-14 and 2026-12-15)"); which of the kinds below remain is open. A worker interacts with the system in several ways, and the variety is the test set for the ontology's checks: for each kind, the system accepts the input, asks back, or rejects it with the right reason. The examples are illustrations; the final list of four to six kinds is still to be chosen.
 
   | Kind of input | Example | What the system should do |
@@ -169,7 +195,12 @@ Study numbering: entries below dated before 2026-12-15 use the numbering of 2026
   | Changing the order | "Add the large gear" | Match the new requirement |
   | Unclear input | "Move it over there" | Ask back |
   | Invalid or unsafe input | "Have the robot thread the nut", or a request that breaks a safety rule | Reject, with the reason |
+  | Out of scope (added 2026-12-20) | "What is the widest breakfast?", "What's the weather?", or "What torque for an M4 bolt?" when no torque is recorded | Say it is outside what the cell holds and what the system can help with. Change nothing |
 
+  - **How out of scope is decided (2026-12-20).** There is no separate detector and no list of topics. A request that ties to something the ontology holds (a part, a kind of part, a robot, a process, an execution) goes through the template queries and the checks. A request that ties to nothing there but is answered by the documents is answered from the document, with its source, and is never a change. A request that is neither is out of scope.
+  - **No answer from the model's own knowledge.** For an out-of-scope request the model does not answer from what it knows, even with a label. The risky case is the one that sounds relevant ("What torque for an M4 bolt?"): a plausible number from the model's memory looks the same to a worker as an answer from the cell's records.
+  - **Small talk around a real request is not out of scope.** The system ignores the small talk and does the request.
+  - **What it is measured by.** Out-of-scope inputs declined, changes made (the target is zero), and answers invented (the target is zero), with and without the ontology.
   - **How it is evaluated.** Several inputs are scripted for each kind before the runs, including invalid ones, each with its expected response. The author varies the wording. Only the system is measured.
   - **What would need a human-subject study, and is not done.** Claiming that the interactions are natural or easy, or that they cover how real workers talk. Collecting inputs from other people, even as text.
   - **Limitation to state.** The scripted inputs are not claimed to be representative. The claim is that the system handles each kind on the list correctly.
@@ -357,6 +388,29 @@ From the chat session of 2026-12-15. The figures are from abstracts and excerpts
 - **ARKNESS** (arXiv 2506.13026): a 3B Llama-3 with a knowledge graph matches GPT-4o; +25 points multiple-choice accuracy; the gains were small where the baseline was already high.
 - **Counter-position.** Vieira da Silva, Köcher, Gehlhoff, "Beyond Formal Semantics for Capabilities and Skills: Model Context Protocol in Manufacturing" (arXiv 2506.11180): LLM planning and control through MCP without formal semantic models; described by the authors as initial validation.
 - **NIST boards.** Board 1 is peg insertions, gear meshing, electrical connectors, nut threading. Board 2 is the belt drive board (collars and pulleys, flexible belt, tensioner, bolts). Board 5 is bolt and nut threading near obstructions. Source: https://www.nist.gov/el/intelligent-systems-division-73500/robotic-grasping-and-manipulation-assembly/assembly
+
+### The gap in the literature (2026-12-21)
+
+Written on 2026-12-21 at the author's request, from two web searches. The papers are listed in [references/literatures/INDEX.md](references/literatures/INDEX.md) under "Added 2026-12-21", with a column saying how much of each has been read. Most were read at the abstract only, so this is a working statement to be confirmed by reading, not a finding.
+
+**The gap.** Ontology retrieval for language models has been used to answer questions and to plan for a single robot. It has not been used as the shared record that several agents read from, write to and are checked against while they compose primitives and run a manufacturing cell.
+
+| Group | Papers | What the ontology or graph is used for | What is missing |
+| --- | --- | --- | --- |
+| Ontology RAG and SPARQL with language models | OG-RAG (Sharma et al. 2024), Seidpisheh and Berlik 2026, SparqLLM (Arazzi et al. 2025), Monka et al. 2024, OA-RAG (Yang et al. 2026), Grama Chethan 2026 | Answering a person's question, or analysis | Nothing acts on the answer. Their abstracts do not describe the graph changing during use. |
+| Ontology and graph retrieval for robot planning | Petruzzellis et al. 2025, Onto-LLM-TAMP (Ud Din et al. 2026), AssemMate (Zheng et al. 2025), AdaptBot (Singh et al. 2025), OntoPlan (noted on 2026-12-15, above) | Planning actions for one robot | One agent, mostly household tasks, and no record of the run shared between agents. |
+| This paper | | Several agents read from it, write the run to it and are checked against it while they compose primitives in a cell | |
+
+- **What the gap is not.**
+  - **Not multi-agent manufacturing with language models.** The group's own earlier work is part of that line from its start (Lim, Vogel-Heuser and Kovalenko, CASE 2024, preprint June 2024; the RCIM 2026 paper). Two others belong beside it and are to be cited: Xia et al. (ETFA 2023), which is earlier, and Zhao et al. (AEI 2026), whose preprint is from May 2024. Köhle et al. (ETFA 2026), the nearest recent work on that side, cite the CASE 2024 paper; they keep the shared state and the check of valid actions in code written for one factory, with no ontology. The journal paper brings ontology retrieval into the group's own line, and it still has to say what the ontology adds over the RCIM 2026 paper.
+  - **Not the query mechanism.** Fixed query templates in place of SPARQL written by the model are published (Seidpisheh and Berlik 2026), and SPARQL behind tools for manufacturing agents exists (Grama Chethan 2026). Both are cited for the mechanism, and the mechanism is not claimed as new.
+  - **Not "ontology retrieval has only been used to answer questions".** The robot planning group plans actions with it.
+- **Closest paper, to read first.** Petruzzellis et al. 2025: retrieval from a knowledge graph, a plan broken into atomic actions, a symbolic check, and failure detection by comparing the expected state with the observed one. One agent, kitchen tasks. What separates this paper from it is the cell with several agents and the record they share.
+- **What the gap still needs before it can be claimed.**
+  - **Primitives that say what they need and what they change.** Today all four primitives of both robots have `needs: []`, so there is nothing to check a composition against.
+  - **A test of composing and acting, with and without the ontology.** The pilots so far tested answering questions and single changes to the record, not composition.
+- **Limits.** Two searches, and abstracts only for most papers. Before the paper says that no prior work does this, read Petruzzellis et al. 2025 and Köhle et al. 2026 in full, and read Zhao et al. 2026 (in AEI) and Xia et al. 2025. All four are in the folder.
+- **Folder.** Every paper named in this section is in `references/literatures/`, except the RCIM 2026 paper, which is paywalled. Four papers noted on 2026-12-15 are there as well: OntoPlan, Onto-LLM-TAMP (published version), ARKNESS and the counter-position paper of da Silva et al. The classical ontology work (Järvenpää et al.) is not.
 
 ## Relationship to the conference paper
 
