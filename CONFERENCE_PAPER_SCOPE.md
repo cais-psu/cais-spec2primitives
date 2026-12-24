@@ -2,7 +2,7 @@
 
 Paper type: conference paper  
 Venue: IEEE CASE 2027, submission deadline 1 March 2027  
-Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded below; a proposal was added on 2026-12-06; the decisions, proposals and open items of the chat sessions of 2026-12-14 to 2026-12-18 were merged on 2026-12-20
+Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded below; a proposal was added on 2026-12-06; the decisions, proposals and open items of the chat sessions of 2026-12-14 to 2026-12-18 were merged on 2026-12-20; the author's decision of 2026-12-22 that this paper has the ontology, and a provisional plan, were added on 2026-12-23
 
 ## Decisions (2026-11-25)
 
@@ -13,7 +13,7 @@ Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded
 - **Manufacturing example.** NIST Task Board #1.
 - **Execution evidence.** A simple MuJoCo simulation of one or two parts on NIST Task Board #1 (tentative). Changed from Gazebo on 2026-12-04.
 - **Human.** There are no human-subject experiments that need IRB review.
-- **Ontology.** Changed on 2026-12-04; see "No OWL ontology" below. The decision of 2026-11-26, to use `references/ontology/spec2primitives_ppr_tbox.owl` unchanged, no longer holds.
+- **Ontology.** Changed on 2026-12-04; see "No OWL ontology" below. The decision of 2026-11-26, to use `references/ontology/spec2primitives_ppr_tbox.owl` unchanged, no longer holds. Changed again on 2026-12-22: this paper has the ontology; see "Decisions (2026-12-22)".
 
 ## Decisions (2026-12-04)
 
@@ -22,7 +22,7 @@ Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded
 - **UR5e.** Four resource primitives: `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`, described in [spec2primitives/resources/robot/ur5e/primitives.json](spec2primitives/resources/robot/ur5e/primitives.json). The gripper is an OnRobot RG2. More may be added later.
 - **Positions.** No camera. Where the board and the parts are in the cell comes from MuJoCo's known poses.
 - **Simulator.** MuJoCo on Ubuntu 22.04, replacing Gazebo.
-- **No OWL ontology.** The paper does not use an OWL ontology and claims nothing about one. Requirements, resources and their matching are plain data, written in the exact terms of `references/ontology/spec2primitives_ppr_tbox.owl` (such as `AssemblyFeature`, `AssemblyFeatureAssociation` and `capableOf`) and of the Capability–Skill–Service model (Köcher et al. 2023). The journal paper moves the same terms into the ontology and adds the rules. Listed as open again in the chat session of 2026-12-15, where leaving the ontology out was proposed and not confirmed; see "Open decisions".
+- **No OWL ontology.** The paper does not use an OWL ontology and claims nothing about one. Requirements, resources and their matching are plain data, written in the exact terms of `references/ontology/spec2primitives_ppr_tbox.owl` (such as `AssemblyFeature`, `AssemblyFeatureAssociation` and `capableOf`) and of the Capability–Skill–Service model (Köcher et al. 2023). The journal paper moves the same terms into the ontology and adds the rules. Listed as open again in the chat session of 2026-12-15, where leaving the ontology out was proposed and not confirmed; see "Open decisions". Replaced on 2026-12-22: this paper has the ontology; see "Decisions (2026-12-22)".
 - **Matching.** A requirement states what it requires. A resource states what it provides, with its limits, and which of its resource primitives realize it. A check compares the two and returns either the resource primitives that can meet the requirement, or that the requirement is unmet and why. `capableOf` is then a result of this check and not a hand-written fact. The Capability–Skill–Service model supplies the relations `requires`, `provides` and `isRealizedBy`.
 
 ## Decisions (2026-12-06)
@@ -55,7 +55,148 @@ For this paper (all 2026-12-15):
 - **Instruction.** A single human instruction such as "assemble the medium gear" is enough.
 - **Parts.** About six parts: medium, small, and large gears, round peg, square peg, USB connector. This replaces the medium gear only, and the case study of a gear, a peg and a nut proposed below. The six include no nut; see "Open decisions".
 
+## Decisions (2026-12-22)
+
+Stated by the author in two chat sessions with Claude on 2026-12-22, and recorded here on 2026-12-23 at the author's request. One session was exported as a discussion log and pasted into the other. Text in quotation marks is the author's wording.
+
+- **The ontology is in this paper.** "I just feel like there is no contribution for conference paper if I don't use ontology". Then, as the decision: "No having basic primitive design in the ontology and a small case study for conf paper and big case studies in the journal". The "No" answers Claude's proposal just before it, which had the primitives in the ontology by name only. This replaces "No OWL ontology" (2026-12-04) and settles the open decision "Whether this paper includes the ontology" (raised 2026-12-15). The advisor has not confirmed it.
+- **A basic primitive design in the ontology.** "I want to somehow have primitive information in there as well". What "basic" holds is not settled; see "Open decisions".
+- **One small case study.** The big case studies are the journal paper's.
+- **A formal and standard representation.** "This ontology needs to be formal representation and standard to any other manufacturing process".
+- **The robots differ by what their grippers can do, not by reach.** The author's correction. It changes the reason given under "Two-robot setup" (proposed 2026-12-06), where a part goes to the robot that can reach it. Measured in this repository's scene on 2026-12-22: both robots reach the whole plate, and both grippers open wider than the largest part of NIST Task Board #1 (62 mm; the RG2 opens 110 mm and the xArm Gripper 85 mm). A difference between the grippers therefore has to be declared, or come from another tool.
+- **No fixed list of words for states.** Said by the author when a fixed, predefined list was proposed. It agrees with "Terminology" in the README.
+
+## Plan as of 2026-12-23 (provisional)
+
+Proposed by Claude in the chat sessions of 2026-12-22 and 2026-12-23, on top of the decision above, and written here at the author's request. The author said when asking for it: "it might have to change later on though". Nothing in this section is a decision unless it says so. The journal paper's part is in [JOURNAL_PAPER_SCOPE.md](JOURNAL_PAPER_SCOPE.md), and the two papers side by side are in the README, "Relationship between the papers".
+
+**The question.** Can an ontology hold the primitive design, so that the LLM composes the resource primitives and does not hold the facts?
+
+**The reason to give for the ontology.** The LLM composes, and the facts are in one shared description. Three things follow from that: every value in a composition can be traced to an instance, a new part is added by writing instances and not by reprogramming, and the core is not written for one product. The paper does not claim that the ontology makes every LLM compose better. With the baseline below it claims, for the weaker model it tests, that more valid tasks are carried out and fewer wrong results get through; see "What the pilots say about test 1" in the journal scope.
+
+**What the paper has.**
+
+| Part | Plan |
+| --- | --- |
+| Ontology | The classes of `references/ontology/spec2primitives_ppr_tbox.owl`, and the few added for primitives: a primitive, its parameters, which resource provides it, and the limits. The added relations take the names of the Capability–Skill–Service model (Köcher et al. 2023); see "The capability part, in Köcher's terms" below. |
+| Baseline | The same LLM with the same facts as text, and no ontology; see "The baseline without the ontology" below. |
+| Instances | Written by hand. The input is then the specification given as instances. |
+| Queries | Template queries written by a person (decided for the journal paper on 2026-12-20). |
+| Check of the instances | A few SHACL shapes over what is written by hand. SHACL is the W3C Shapes Constraint Language. Structure only (counts, types and limits), with no list of allowed words. One sentence in the paper. |
+| Checks on a composition | The deterministic accept/reject checks of the claim (decided 2026-12-15); see the first point under "Where this plan differs from earlier entries". |
+| Robots | The UR5e and the xArm 6, differing by declared gripper limits (the author's correction of 2026-12-22). |
+| Model | A weaker model (the author, 2026-12-23: "I will use weaker model"). Which one was not said. `claude-haiku-4-5` is the author's choice of 2026-12-21 for the journal paper's experiments; for this paper it is Claude's assumption. |
+| Human | The operator gets a part that no robot can hold, with the reason. |
+| Evidence | A sequence of pictures from MuJoCo, a table that traces each value of one composition to an instance, and a small table of runs. |
+
+**The three tests.** NIST Task Board #1 in MuJoCo. Each is repeated, about 10 times, because the LLM's answers vary.
+
+| Test | What is given | What is measured |
+| --- | --- | --- |
+| 1. Composition | One part at a time: a gear, a round peg, a square peg | The composition runs and the part ends at its place; every value in it traces back to an instance |
+| 2. Allocation | Three parts: one that either gripper can hold, one that only one gripper can hold, one that neither can hold | The right outcome each time; the third goes to the operator with the reason |
+| 3. A new part | A fourth part, added by writing instances only | Test 1 passes again with no change to code or prompts; the number of instance lines added |
+
+**The baseline without the ontology.** Asked for by the author on 2026-12-23: "i feel like there should be some type of baseline where there is no ontology even for the conf paper with simple example showing that ontology is better?". The design below is Claude's proposal; the author said yes to recording it. It is the comparison this scope already proposed, a single LLM given all of the same information.
+
+- **Two ways, with the same LLM and the same facts.** A, no ontology: the facts as text in the prompt. B, this paper's method: the ontology, its queries and its checks. Decided by the author on 2026-12-23: "the same product facts given to both ways. And matching to resources i have given that the same resource information." The other choice Claude put, the raw manual and CAD files as the baseline's input, is left for the journal paper.
+- **Based on product information.** Said by the author on 2026-12-23: "I feel like it should be based product information". The tasks are therefore chosen so that a fact of the product decides the outcome: a part's size against what a resource can hold, a requirement that no primitive covers (threading the M16 nut), the order between parts, similar parts (the 8 mm round peg among four), a product fact that is missing, a new part. The evidence on these is thin so far: round 8 shows a gain on the first two, and the text-level pilot found none on similar parts and on order, with capable models only.
+- **What the ontology derives, and what it does not.** Claude's answer of 2026-12-23 to the author's question whether the ontology can derive the match or the composition. The match: yes, by one template query, with no LLM in the decision. Tried outside the repository that day with `rdflib` on five parts and the two robots: it gave both robots, only one, or none, and for none the part is reported as unmet. The composition: not by the ontology alone. It supplies which primitives the robot provides, their parameters and limits, and it checks the result, but the order of the steps comes from the LLM. Deriving the order would take a planner over what each primitive needs and changes; storing the order would be a predefined function. For the baseline this means that B is right on the match by construction, so what the comparison shows there is how often the LLM misreads the same facts.
+- **A weaker model.** Said by the author on 2026-12-23: "I will use weaker model". Which one was not said; Haiku 4.5 is the main model of the journal paper's experiments since 2026-12-21. Proposed by Claude: a stronger model is reported beside it, with the plain statement that the two ways are then equal, as round 8 found for Haiku 5.5.
+- **Four tasks,** with about 30 runs each way for each kind of task. The number was "about 10" until 2026-12-23: by Fisher's exact test 6 against 10 right of 10 is not a clear difference (p = 0.09), while 20 against 30 right of 30 is (p = 0.0008).
+
+  | Task | What it tests | Expected from the pilots |
+  | --- | --- | --- |
+  | 1. A part either gripper can hold | A valid task is carried out | B better with Haiku 4.5: in round 8 it refused 7 of 18 valid runs from text, because it read a limit the wrong way round |
+  | 2. A part only one gripper can hold | The right robot is chosen | Not tested yet |
+  | 3. A part no gripper can hold | It is refused with the reason | B better with Haiku 4.5: in round 8 one of three such runs reached the robot from text |
+  | 4. One limit changed in the facts | The answer changes with it | Not tested yet |
+
+  The results of round 8 by task are in the journal scope, under "What the pilots say about test 1". They also show two kinds of task that are not in this table and where B was better: a starting state that the list has to respect (the gripper starts closed, the robot already holds the part), and a fact that is missing. The first needs what each primitive needs and changes, which is the open decision on the basic primitive design.
+
+- **What is counted.** Right outcomes, where a refusal with the right cause counts as right, and invalid steps that reach a robot.
+- **What it can show.** With a weaker model: that fewer wrong results get through, and that valid tasks are carried out more often (Haiku 4.5 went from 8 to 18 right of 18 valid runs in round 8). Not that a strong model composes better: the text-level pilot of 2026-12-22 gave 60 of 60 both ways, and Haiku 5.5 was right on 36 of 36 both ways in round 8. Round 9 (2026-12-23, in the journal scope) adds one case with Haiku 4.5: on a job that needs two robots it was right in 15 of 30 runs from text and 30 of 30 with the query results, and on the same job with one robot in 29 and 30 of 30. A handover is the journal paper's; the result bears on this paper as evidence that the gain is where several facts have to be compared in a row.
+- **Two rules.** Both ways get the same facts. The runs are scored against an answer key written beforehand, not by the method's own checks; otherwise B's result is true by construction.
+- **Two questions a reviewer may ask.** Whether the gain is the ontology's or the checks': in round 8 it was both. On tasks with a trap the checks stopped what the model had sent. On valid tasks Haiku 4.5 gained without a check refusing anything: it composed, and the check confirmed the list, where from text it had judged the gripper's limit itself and refused. The text held the same facts, so the baseline did not fail for lack of them; see the journal scope. What round 8 cannot say is which of the two differences did it, the queries or the check; a third way, text with the same check, would. A third way, the ontology without its checks, would separate the two, and is left for the journal paper. Whether a plain data file with the same checks would do as well: probably yes. The paper's answer is the standard terms and the reuse of the group's knowledge base, not that an ontology is necessary.
+- **Against the journal paper.** This is one LLM and four tasks. The journal paper's study 1 adds the automatic and the hand-corrected ontology, several models, scale and faults.
+
+**The capability part, in Köcher's terms.** Agreed by the author on 2026-12-23, on Claude's recommendation. It follows the decision of 2026-12-04, which took `requires`, `provides` and `isRealizedBy` from the same model. Read on 2026-12-23 in `references/literatures/10.48550_arXiv.2209.09632.pdf`: the model extends product, process and resource, as this project's ontology file does.
+
+| In the model | Here |
+| --- | --- |
+| Resource `provides` Capability | A robot provides a capability, such as holding a part of a given width |
+| Resource `provides` Skill | A robot provides its resource primitives |
+| Capability `isRealizedBy` Skill | A capability is realized by resource primitives |
+| Skill `hasParameter` SkillParameter | A resource primitive has its parameters |
+| Capability `isSpecifiedBy` CapabilityProperty, `isRestrictedBy` CapabilityConstraint | A capability's values and their limits |
+| Process `requires` Capability | What a part's process requires |
+
+- **Kept from this project's file,** because the model does not have them: `feature`, `state` with `hascurrentstate` and `hasdesiredstate`, `specification` and `processExecution`.
+- **The three relations form a triangle,** so they can disagree: a resource can be given a capability whose primitive it does not provide. Two sides are written and the third is checked or derived, as `capableOf` is a result of a check since 2026-12-04. Other ontologies have the same shape: this project's file (`runsProcess`, `runsOnResource`, `capableOf`) and the W3C's SOSA for sensors.
+- **The difference from the model.** It defines a skill as "an executable implementation of an encapsulated (automation) function specified by a capability": one ready-made skill realizes one capability. Here no such skill is stored. A resource provides only its resource primitives, and what realizes a capability for a part is a composition made at run time. Open: whether the class keeps this project's name, a resource primitive, or takes the model's name, Skill. Pedersen et al. (2016) and Hujo-Lauer et al. (2025) place a primitive below a skill.
+
+**The research gap.** Proposed by Claude on 2026-12-23, when the author asked what the gap would be with Köcher's model. Capability models assume that a skill for each capability already exists, written by an engineer. For a product the cell has not seen, it does not exist. No work found so far describes resources at the level of primitives inside a capability model and composes them for each part from the specification, with the model used to choose the resource and to check the result.
+
+| Work | What it does | What is missing |
+| --- | --- | --- |
+| Xia et al. 2023; the group's RCIM 2026 paper | An LLM orders skills or functions that exist | They are predefined |
+| da Silva et al. 2025 (ETFA) | An LLM writes new skill code for a capability | It generates code; it does not compose existing primitives under checks |
+| Manual2Skill | From manuals to robot actions | No capability model, no choice of robot, no accept/reject checks |
+
+To confirm by reading: da Silva et al. 2025 and Manual2Skill were read at the abstract only. The gap agrees with the claim of 2026-12-15 (spec as input, robot selection, deterministic accept/reject checks), and adds where the capability model stops.
+
+**A walk-through for one part.** Told by Claude on 2026-12-23, at the author's question "a new product is introduced like task board #1 with manuals and cads. what happens next?". The numbers are from this repository's scene and CAD files. "Today" is what exists in the code on 2026-12-23.
+
+| Step | What happens | Today |
+| --- | --- | --- |
+| 0 | Before any product: each robot's instances are written once from its `primitives.json`: its resource primitives, their parameters, its capabilities and their limits. The shapes check them. | The two `primitives.json` files exist; no ontology |
+| 1 | The product arrives as a folder with its manual and its CAD files. A product agent is set up for it. | Exists for NIST Task Board #1 |
+| 2 | The product's instances are written: each part, its features, which feature goes with which, its sizes from the CAD files and its place from the plate's CAD file, each value with its source. By hand in this paper. The shapes check them. | Not written; the three shaft holes' places are measured |
+| 3 | The operator writes one instruction in the chat, such as "assemble the medium gear". The CCA passes it to the product agent. | The chat and the CCA exist; an instruction to do something has not been tried |
+| 4 | The product agent asks the ontology, through a template query, what the part needs: the gear's bore goes onto the medium shaft, and holding the gear needs an opening of 42 mm. | Not written |
+| 5 | A template query finds the resources that provide the capability within their limits: the RG2 (to 110 mm) and the xArm Gripper (to 85 mm) both do. One is chosen. | Not written; the rule for choosing between two is not decided |
+| 6 | That robot's agent composes its resource primitives in order. A geometry function computes the values from the part's pose in MuJoCo (slot 1 of a tray, at (0.33, 0.38, 1.025)) and from its place in the ontology (over the medium shaft, at (−0.0006, 0.1448, 1.029)). | Not written; the nine moves were scripted by hand in a copy |
+| 7 | Fixed checks accept or reject: each primitive is in the robot's list, each value is inside its limits, the requirement is met. A rejected composition goes back with the reason. | Not written |
+| 8 | MuJoCo runs the accepted list. The part counts as placed when it is at its place. | The scene and manual control exist; no controller; the tray and the gear are tried in a copy only |
+| 9 | The operator gets the result, with the source of each value. A part that no resource can handle, such as a nut that needs threading, comes back as unmet with the reason. | Not written |
+
+For a second product only steps 1 and 2 are done again.
+
+**How a composition comes about.** Claude's answer of 2026-12-23 to the author's question "How do I come up with the primitive composition then based on what I have done I just rely on llm reasoning capabilities?". The author asked on the same day for this approach to be written down.
+
+| Part of the composition | Who | How |
+| --- | --- | --- |
+| Which robot | The ontology | The match query |
+| Which primitives exist, and what each needs and changes | The ontology | Read by a query and given to the LLM |
+| The order of the steps | The LLM | A list with named places and no numbers |
+| The numbers | A geometry function | Each named place becomes a pose, from the part's pose in MuJoCo, its place in the ontology and the tool's offset |
+| Accept or reject | A check in code | It walks through the list step by step. A step whose need does not hold is returned with the reason, and the LLM answers again |
+
+- **Who reasons about what.** Asked by the author on 2026-12-23: "How will the ontology model reason it out to come up with the correct primitive composition". The queries reason over the numbers: they compare what a part needs with what each gripper can do, and the LLM gets the answer and not the numbers. The LLM reasons over the order: it puts the primitives in an order in which each one's need holds. The check confirms the order, or returns the step that fails. One real run with Haiku 4.5 is written out step by step in the journal scope, "How a handover is found, and round 9".
+- **Whether it is better than the LLM alone.** Asked by the author on 2026-12-23: "Will this method be better than llm reasoning alone?". In round 9, with Haiku 4.5: yes where two robots are needed (30 of 30 right against 15 of 30 from the same facts as text), and no difference where one robot can do the job (30 against 29). The check refused nothing in those runs, so the gain came from the queries. One cell, one wording and one model; a stronger model was not tried.
+- **Not a predefined function.** Asked by the author: "Wouldn't that be a predefined way?". What a primitive needs and changes is written once for each primitive and names no part. It gives no order, and nothing is written when a new part arrives. A predefined function, which this paper does not have (decided 2026-12-15), is an order of steps written for one part or one task.
+- **One spot that is closer to predefined.** In round 8 the places a robot can move to were four fixed names ("above part", "at part", "above target", "at target"), which hints at a pick and place. In round 9 (see the journal scope) the places come from the cell's record, and the code names none.
+- **What it needs that the repository does not have.** In both `primitives.json` files every `needs` is an empty list and each `changes` is a sentence. A draft of what each primitive needs and changes is in the pilot folder (`round8_composition_draft.md`). Without them only limits can be checked. Claude recommends that the basic primitive design includes them, kept coarse; it is the author's open decision. Each resource would declare its own states in its data, since the author wants no fixed list of words for states.
+- **The question it invites.** With needs and changes written down, a planner could find the order too. The answer proposed: the LLM handles what is not formalized, such as the operator's wording, and the check guards what it produces.
+
+**Left for the journal paper.** The larger comparison with and without the ontology (the automatic and the hand-corrected ontology, several models, scale, and the ontology without its checks), further baselines, fault injection, handover, a change of tool, a VLM, NIST Task Board #2.
+
+**Limits to state.** Simulation only; the simple joining; declared gripper limits; an ontology written by hand.
+
+**Where this plan differs from earlier entries.** Each point is open until the author settles it.
+
+- **The checks on a composition.** Deterministic accept/reject checks are part of this paper's claim (decided 2026-12-15). On 2026-12-23 Claude proposed keeping the check of the LLM's composition against the ontology for the journal paper, without that decision in view. Claude withdrew this when recording the plan: the checks of the claim stay in this paper (a primitive is in the resource's list, a value is inside the resource's limits, a requirement is met or reported as unmet). The three tests above do not yet measure these checks.
+- **The parts.** About six parts were decided on 2026-12-15. The tests above use three kinds of part and a fourth part.
+- **The comparison.** Settled on 2026-12-23 in outline: the plan has the baseline without the ontology, which is the single LLM given all of the same information proposed under "Proposed, not yet confirmed". Before that day the plan had no comparison in this paper. Still open: the tasks, and the risk of overlap with the journal paper's study 1.
+- **The claim.** Spec as input, robot selection and deterministic accept/reject checks (decided 2026-12-15). The question above is worded around the ontology and has not been set against that claim.
+- **The input.** The manuals, interpreted by a VLM (decided 2026-12-14), against instances written by hand.
+- **The rest of this scope.** "Research claim", "Proposed method", "Proposed challenges and contributions" and "Boundaries" were written for the version without an ontology and have not been rewritten.
+
+**What the tests need from the simulation that is not there yet.** Holding a part every time: a weld switched on when the fingers close, or friction; not chosen. Turning the tool for the square peg, which has not been tried. For test 2, the parts waiting where both robots reach, and declared gripper limits.
+
 ## Proposed, not yet confirmed
+
+Since 2026-12-22 this paper has the ontology. The entries below that rest on its absence ("Position and contribution", "Primitive descriptions and plain checks", "Leave the ontology out") are from before and have not been rewritten.
 
 - **Resources.** A UR5e and the xArm 6 (the xArm 6 decided 2026-12-06; see "Two-robot setup" below). The plant model has no primitives for the xArm 6, so its list is written here. `3D Printing Station`, `M1`, `M2`, `KMR`, `Conveyor`, `Buffer For Machined parts`, `Storage` and `Exit` are left out.
 - **Case study.** Changed on 2026-12-15 to about six parts; see "Decisions (2026-12-14 and 2026-12-15)". The proposal before that: one order for NIST Task Board #1 with a gear, a peg and a nut. The gear and the peg are insertions along an axis, which the UR5e provides, so they are met. The nut needs threading, which no resource provides, so it is reported as unmet with that reason. In the journal paper a worker provides it.
@@ -192,6 +333,8 @@ The closest work to check first is the group's RCIM paper, [Adaptive task planni
 
 ## Boundaries
 
+Changed on 2026-12-22: this paper has the ontology; see "Decisions (2026-12-22)". This section is from before and has not been rewritten.
+
 Ontology guidance and dynamic primitive composition are the focus of the journal paper. This paper does not use an ontology (decided 2026-12-04), and it does not revise a composition. Multi-agent is the basis of this paper's method (decided 2026-11-25), so agent interaction is included to the extent the derivation needs it.
 
 If a reviewer asks why there is no ontology: the paper claims derivation and traceability, and its terms follow the PPR ontology and the Capability–Skill–Service model. What an ontology adds is measured in the journal paper, against this paper's method.
@@ -210,7 +353,13 @@ Full manufacturing-system deployment, scheduling, recovery and physical executio
 - Which one or two parts are simulated in MuJoCo, and whether the simulation stays in the paper. Whether insertion uses a compliance controller with spiral search (proposed 2026-12-15) or attach/detach placement.
 - The CASE 2027 submission requirements, including the page limit.
 - Whether to do this paper at all, or only the journal paper (raised 2026-12-14). The advisor expects both; the journal paper only has to be submitted before the defence.
-- Whether this paper includes the ontology (raised 2026-12-15). "No OWL ontology" was decided on 2026-12-04 and the proposal of 2026-12-15 agrees with it; the author has not confirmed.
+- Settled by the author on 2026-12-22: this paper includes the ontology (raised 2026-12-15; "No OWL ontology" had been decided on 2026-12-04). Still open: the advisor's confirmation.
+- What the basic primitive design holds (raised 2026-12-22): only a primitive's parameters, its resource and the limits, or also what it needs beforehand and what it changes.
+- What the small case study holds (raised 2026-12-22), and how it relates to the six parts decided on 2026-12-15.
+- Whether the instances are written by hand, and whether SHACL checks them (proposed 2026-12-22 and 2026-12-23).
+- The points under "Where this plan differs from earlier entries" in "Plan as of 2026-12-23 (provisional)".
+- The tasks of the baseline without the ontology (asked for by the author on 2026-12-23; four tasks are proposed), and how it stays apart from the journal paper's study 1.
+- Whether the class for a resource primitive keeps that name or takes the name Skill of the Capability–Skill–Service model (raised 2026-12-23).
 - The board split between the two papers (raised 2026-12-15): NIST Task Board #1 for this paper and NIST Task Board #2 for the journal paper, or development on NIST Task Board #1 and testing on NIST Task Board #2 within the journal paper.
 - Whether to keep physical hardware with a borrowed insertion controller (raised 2026-12-14).
 - Stated by the author and unresolved, for both papers: "I'm still not sure which direction I should go with" (the third paper overall; about 2026-12-18), and "I just don't like the system design." (2026-12-15).

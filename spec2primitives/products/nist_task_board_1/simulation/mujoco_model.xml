@@ -1,0 +1,31 @@
+<mujoco model="nist_task_board_1">
+  <!-- The product for MuJoCo, written by hand. So far its base: the plate, and on it the gear plate with its three shafts.
+       The shapes are in meshes/: copies of the product's own CAD files in ../cad/, which are not in git.
+       They are in millimetres: "scale" makes them metres.
+       The base's origin is the middle of the plate's underside, so the scene puts it on a table's top.
+       A shape in group 2 is shown on the control page. Each shape collides as its outer hull, with its holes filled. -->
+  <compiler meshdir="meshes"/>
+  <asset>
+    <mesh name="plate" file="GMC_Laser_Plate_Virtual.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="gear_plate" file="Gear_Plate.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="gear_shaft" file="Gear_Shaft.STL" scale="0.001 0.001 0.001"/>
+  </asset>
+  <worldbody>
+    <body name="base">
+      <!-- The plate: 384 mm square and 9 mm thick. Its file has the face that is up at z = 0 and its corner at the origin,
+           so it is turned over (half a turn about x) and moved by half its size. The old Gazebo world turned it the same way. -->
+      <geom name="plate" type="mesh" mesh="plate" pos="-0.192 0.192 0.0089916" euler="180 0 0" rgba="0.93 0.93 0.88 1" group="2"/>
+
+      <!-- The gear plate and its shafts. The plate has a hole for each shaft, at x = 141.4496, 191.4496 and 221.4496 mm
+           and y = 47.1758 mm in its file. The gear plate's file has its shaft holes 50 mm and 30 mm apart too,
+           along its y. This frame turns the files over and puts those holes over the plate's, on the plate's upper face. -->
+      <frame pos="0.1813379 0.3579847 0.0937075" xyaxes="0 -1 0  -1 0 0">
+        <geom name="gear_plate" type="mesh" mesh="gear_plate" rgba="0.6 0.6 0.62 1" group="2"/>
+        <!-- One file for the three shafts, each 10 mm across and 20 mm tall. The file has the shaft of the large gear. -->
+        <geom name="large_gear_shaft" type="mesh" mesh="gear_shaft" rgba="0.75 0.75 0.78 1" group="2"/>
+        <geom name="medium_gear_shaft" type="mesh" mesh="gear_shaft" pos="0 -0.05 0" rgba="0.75 0.75 0.78 1" group="2"/>
+        <geom name="small_gear_shaft" type="mesh" mesh="gear_shaft" pos="0 -0.08 0" rgba="0.75 0.75 0.78 1" group="2"/>
+      </frame>
+    </body>
+  </worldbody>
+</mujoco>

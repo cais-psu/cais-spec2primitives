@@ -95,6 +95,7 @@
                     <body name="ft_frame" quat="0 1 0 0"/>
                     <body name="flange" quat="0.5 -0.5 -0.5 -0.5">
                       <body name="tool0" quat="0.5 0.5 0.5 0.5">
+                        <site name="controlled_point"/>
                         <frame quat="0.707107 0 0 -0.707107">
                           <body name="rg2_onrobot_base_link">
                             <inertial pos="0 0 0" quat="0.820473 0.339851 -0.17592 0.424708" mass="0.78" diaginertia="0.001002 0.000999 0.000999"/>
@@ -193,6 +194,6 @@
     <general name="wrist_1_joint" joint="wrist_1_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
     <general name="wrist_2_joint" joint="wrist_2_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
     <general name="wrist_3_joint" joint="wrist_3_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
-    <general name="rg2_finger_joint" joint="rg2_finger_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="rg2_finger_joint" joint="rg2_finger_joint" input="pos" biastype="affine" gainprm="20" biasprm="0 -20 -2"/>
   </actuator>
 </mujoco>

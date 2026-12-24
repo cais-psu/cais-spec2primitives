@@ -68,6 +68,7 @@
                   <geom quat="1 0 0 0" type="mesh" group="3" rgba="0.753 0.753 0.753 1" mesh="end_tool"/>
                   <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" rgba="0.753 0.753 0.753 1" mesh="link6_display_0"/>
                   <body name="link_eef">
+                    <site name="controlled_point"/>
                     <body name="xarm_gripper_base_link">
                       <inertial pos="-0.00065489 -0.0018497 0.048028" quat="0.997403 -0.0717512 -0.0061836 0.000477479" mass="0.54156" diaginertia="0.000471093 0.000332307 0.000254799"/>
                       <geom type="mesh" group="3" rgba="1 1 1 1" mesh="base_link"/>
@@ -154,6 +155,6 @@
     <general name="joint4" joint="joint4" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
     <general name="joint5" joint="joint5" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
     <general name="joint6" joint="joint6" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
-    <general name="drive_joint" joint="drive_joint" input="pos" biastype="affine" gainprm="2000" biasprm="0 -2000 -400"/>
+    <general name="drive_joint" joint="drive_joint" input="pos" biastype="affine" gainprm="20" biasprm="0 -20 -2"/>
   </actuator>
 </mujoco>

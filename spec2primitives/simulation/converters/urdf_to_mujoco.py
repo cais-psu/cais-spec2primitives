@@ -1,7 +1,7 @@
 """URDF to MuJoCo: writes a robot's MuJoCo model file from its URDF file.
 
 Part of the simulation, and common to every robot. It is run by hand, once for a robot,
-and its result is kept in the robot's folder beside primitives.json. A robot
+and its result is kept in the robot's folder, in simulation/. A robot
 maker gives its robot as a URDF file. MuJoCo can read one, but it puts a
 scene with several robots together only from files in its own form (MJCF).
 Each link gets two kinds of shapes: the maker's plain mesh, which collides,
@@ -12,7 +12,8 @@ it is put on one link of the robot, and the model file holds the robot with its 
 
 Each joint of the arm gets a motor. The arm's joints are those that primitives.json,
 in the robot's folder, names in joint_names. A gripper gets one motor, on the joint
-that most of its other joints follow.
+that most of its other joints follow. The link that primitives.json names as
+controlled_point gets a mark with that name.
 
 Run from the repository folder. For the UR5e with the OnRobot RG2. The UR5e's URDF and meshes are in
 Universal Robots' ROS package ur_description, the RG2's in the package onrobot_description:
@@ -40,39 +41,43 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from spec2primitives.settings import GRIPPER_JOINT_INERTIA, MOTOR_DAMPING, MOTOR_STIFFNESS
+from spec2primitives.settings import (
+    GRIPPER_JOINT_INERTIA, GRIPPER_MOTOR_DAMPING, GRIPPER_MOTOR_STIFFNESS, MOTOR_DAMPING, MOTOR_STIFFNESS,
+)
 from spec2primitives.simulation.converters.display_meshes import coloured_parts, write_stl
 
 
 def urdf_to_mujoco(urdf, package_folder, robot_folder, tool_urdf=None, tool_package_folder=None, tool_link=None, tool_turn="0 0 0"):
-    """Write robot_folder/mujoco_model.xml, and put the meshes it names into robot_folder/meshes/.
+    """Write robot_folder/simulation/mujoco_model.xml, and put the meshes it names into robot_folder/simulation/meshes/.
 
     package_folder is the folder of the robot maker's ROS package, which the URDF calls "package://<its name>".
     The last four are for a tool, such as a gripper: its URDF, its maker's package folder, the robot's link
     it is put on, and how it is turned there (three angles in radians, as a URDF writes "rpy").
     """
     robot_folder = Path(robot_folder).resolve()
-    (robot_folder / "meshes").mkdir(parents=True, exist_ok=True)
-    robot = read_urdf(urdf, package_folder, robot_folder)
+    model_folder = robot_folder / "simulation"  # what only the simulation needs. primitives.json is in robot_folder itself.
+    (model_folder / "meshes").mkdir(parents=True, exist_ok=True)
+    robot = read_urdf(urdf, package_folder, model_folder)
     if tool_urdf:
-        tool = read_urdf(tool_urdf, tool_package_folder, robot_folder)
+        tool = read_urdf(tool_urdf, tool_package_folder, model_folder)
         turn = np.zeros(4)
         mujoco.mju_euler2Quat(turn, [float(angle) for angle in tool_turn.split()], "XYZ")
         first_link = tool.worldbody.first_body()  # the tool's first link, which is fixed to the robot's link
         robot.body(tool_link).add_frame(quat=turn).attach_body(first_link, f"{tool.modelname}_", "")  # "rg2_" in front of the tool's names
     add_motors(robot, robot_folder)
     add_gripper_motor(robot)
+    mark_controlled_point(robot, robot_folder)
     robot.compile()  # MuJoCo checks the robot, and stops here if something is wrong
-    (robot_folder / "mujoco_model.xml").write_text(robot.to_xml())
+    (model_folder / "mujoco_model.xml").write_text(robot.to_xml())
 
 
-def read_urdf(urdf, package_folder, robot_folder):
-    """Read a URDF file as MuJoCo holds a model, and put the meshes it names into robot_folder/meshes/."""
+def read_urdf(urdf, package_folder, model_folder):
+    """Read a URDF file as MuJoCo holds a model, and put the meshes it names into model_folder/meshes/."""
     model = mujoco.MjSpec.from_file(str(urdf))  # MuJoCo leaves out the meshes that are only for display
     for mesh in model.meshes:
         inside = mesh.file.split("/", 3)[3]  # "package://ur_description/meshes/ur5e/collision/base.stl" becomes "meshes/ur5e/collision/base.stl"
         name = Path(inside).name             # "base.stl"
-        shutil.copy(Path(package_folder) / inside, robot_folder / "meshes" / name)
+        shutil.copy(Path(package_folder) / inside, model_folder / "meshes" / name)
         mesh.file = name
     for shape in model.geoms:
         shape.group = 3  # MuJoCo's group for the shapes that collide and are not shown
@@ -82,8 +87,8 @@ def read_urdf(urdf, package_folder, robot_folder):
             # stands for a number, as the RG2's finger_width stands for how far it is open. It gets one gram.
             link.mass, link.inertia, link.explicitinertial = 0.001, [1e-6, 1e-6, 1e-6], True
             link.ipos, link.iquat = [0, 0, 0], [1, 0, 0, 0]  # the mass is at the link's own origin, unturned
-    add_display_meshes(model, urdf, package_folder, robot_folder / "meshes")
-    model.modelfiledir = str(robot_folder)  # where the model file will be
+    add_display_meshes(model, urdf, package_folder, model_folder / "meshes")
+    model.modelfiledir = str(model_folder)  # where the model file will be
     model.meshdir = "meshes"                # so the meshes are found beside it
     model.compiler.fusestatic = False       # keep the links that have no joint, such as tool0
     model.compiler.discardvisual = False    # keep the shapes that are only shown
@@ -121,13 +126,24 @@ def add_gripper_motor(robot):
     followed = collections.Counter(tie.name2 for tie in ties)
     most_followed = max(followed, key=followed.get)  # "rg2_finger_joint" for the RG2, "drive_joint" for the xArm Gripper
     motor = robot.add_actuator(name=most_followed, target=most_followed, trntype=mujoco.mjtTrn.mjTRN_JOINT)
-    motor.set_to_position(kp=MOTOR_STIFFNESS, kv=MOTOR_DAMPING)
+    motor.set_to_position(kp=GRIPPER_MOTOR_STIFFNESS, kv=GRIPPER_MOTOR_DAMPING)  # weaker than an arm's motor: see settings.py
     tied = {tie.name1 for tie in ties} | {tie.name2 for tie in ties}
     for name in tied:
         robot.joint(name).armature = GRIPPER_JOINT_INERTIA  # "armature" is MuJoCo's word for inertia added at a joint
     fingers = [link.name for link in robot.bodies if link.geoms and any(joint.name in tied for joint in link.joints)]
     for one, other in itertools.combinations(fingers, 2):
         robot.add_exclude(bodyname1=one, bodyname2=other)
+
+
+def mark_controlled_point(robot, robot_folder):
+    """Mark the point of the robot that a Cartesian movement moves, as "controlled_point".
+
+    primitives.json names the link whose origin it is. The simulation finds the mark by its name.
+    """
+    facts = json.loads((robot_folder / "primitives.json").read_text())
+    named = facts["facts"]["controlled_point"]["value"].split()[0]  # "ur5e_tool0" of "ur5e_tool0 (the tool flange)"
+    link = named.removeprefix(facts["resource"] + "_")              # "tool0" in the URDF
+    robot.body(link).add_site(name="controlled_point")              # "site" is MuJoCo's word for a mark on a link
 
 
 def add_display_meshes(robot, urdf, package_folder, meshes_folder):

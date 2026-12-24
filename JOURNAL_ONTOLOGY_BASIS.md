@@ -4,6 +4,8 @@ Status: recorded on 2026-12-20. The author named the basis and made the three de
 
 This note belongs to the journal paper, [Ontology-Guided Agentic AI for Dynamic Primitive Composition in Multi-Agent Manufacturing Systems](JOURNAL_PAPER_SCOPE.md).
 
+Since 2026-12-22 the conference paper has the ontology too (decided by the author; see [CONFERENCE_PAPER_SCOPE.md](CONFERENCE_PAPER_SCOPE.md), "Decisions (2026-12-22)"). The author said that day that the ontology should follow the repository below for runtime data. This note has not been rewritten for the conference paper.
+
 ## Decisions (2026-12-20)
 
 Stated by the author in a chat session with Claude.

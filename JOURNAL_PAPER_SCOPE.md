@@ -2,7 +2,7 @@
 
 Paper type: journal paper  
 Venue: Advanced Engineering Informatics (AEI), target submission May 2027  
-Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded below; proposals were added on 2026-12-05 and 2026-12-06; the decisions, proposals, open items and literature findings of the chat sessions of 2026-12-14 to 2026-12-18 were merged on 2026-12-20; fabrication processes from the manual were agreed on 2026-12-20
+Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded below; proposals were added on 2026-12-05 and 2026-12-06; the decisions, proposals, open items and literature findings of the chat sessions of 2026-12-14 to 2026-12-18 were merged on 2026-12-20; fabrication processes from the manual were agreed on 2026-12-20; the author's decision of 2026-12-22 on the split between the two papers, and a provisional plan, were added on 2026-12-23
 
 ## Decisions (2026-11-25)
 
@@ -18,8 +18,8 @@ Status: proposed scope, with the decisions of 2026-11-25 and 2026-12-04 recorded
 
 - **Simulator.** MuJoCo on Ubuntu 22.04, replacing Gazebo. Gazebo Classic is end-of-life. A benchmark of the lab cell (four UR5e, the KMR, machines and conveyor; moved on 2026-12-06 to `/home/jongh/projects/cais-spec2primitives-sim_benchmark/`) ran MuJoCo at 8.7 times real time and Gazebo Fortress at 0.01 times real time, with both doing the same work. Gazebo's figure is inflated by its use of full collision meshes, but the gap is too large to close.
 - **Path to the physical run.** The UR5e on the real robot takes joint trajectories through the existing RTDE-backed `FollowJointTrajectory` server in `cais-spade-llm`, so trajectories from the simulation go to the real robot through the same interface. Part and fixture positions on the real cell still have to be calibrated.
-- **The ontology is this paper's.** The conference paper does not use an OWL ontology. It matches requirements to resources with plain data, written in the exact terms of `references/ontology/spec2primitives_ppr_tbox.owl` and of the Capability–Skill–Service model (Köcher et al. 2023), whose relations are `requires`, `provides` and `isRealizedBy`. In this paper the same terms move into the ontology unchanged, and its rules decide. This replaces the decision of 2026-11-26.
-- **Baseline.** The conference method is the baseline without ontology rules. What the ontology adds is measured against it.
+- **The ontology is this paper's.** The conference paper does not use an OWL ontology. It matches requirements to resources with plain data, written in the exact terms of `references/ontology/spec2primitives_ppr_tbox.owl` and of the Capability–Skill–Service model (Köcher et al. 2023), whose relations are `requires`, `provides` and `isRealizedBy`. In this paper the same terms move into the ontology unchanged, and its rules decide. This replaces the decision of 2026-11-26. Changed on 2026-12-22: the conference paper has the ontology too; see "Decisions (2026-12-22)".
+- **Baseline.** The conference method is the baseline without ontology rules. What the ontology adds is measured against it. Open again since 2026-12-22, because the conference method now has the ontology; see "Open decisions".
 - **Resource primitives.** Reused from the conference paper: single operations of one resource, supplied by each resource, in an ordered list per part. The UR5e has `move_joints`, `move_cartesian`, `open_gripper` and `close_gripper`. See [RESOURCE_PRIMITIVES.md](RESOURCE_PRIMITIVES.md).
 - **Positions.** No camera. Where the board and the parts are comes from MuJoCo's known poses.
 
@@ -106,6 +106,127 @@ Agreed by the author on 2026-12-20, on Claude's recommendation. The author raise
     - **One point is open.** The draft's reference order has a move back above the part after the pick, which no need requires; whether that move becomes a need is not decided.
   - **Where it is.** Outside this repository and not in git: `../cais-spec2primitives-pilot`, files `round8_composition_draft.md`, `graph8.py`, `world8.py`, `run_pilot8.py`, and `results8/`.
   - **Earlier entries this changes.** The proposal of 2026-12-15, "Range of models" (the current strong model plus one small open-weight local model), is replaced for the main column. Whether an open-weight model is added beside it is still open.
+
+## Decisions (2026-12-22)
+
+Stated by the author in two chat sessions with Claude on 2026-12-22, and recorded here on 2026-12-23 at the author's request. One session was exported as a discussion log and pasted into the other. Text in quotation marks is the author's wording. The points that concern the conference paper are in [CONFERENCE_PAPER_SCOPE.md](CONFERENCE_PAPER_SCOPE.md), under the same heading.
+
+- **The split between the two papers.** "No having basic primitive design in the ontology and a small case study for conf paper and big case studies in the journal". The conference paper has the ontology, with a basic design of the primitives in it, and one small case study. This paper has the big case studies. This replaces "The ontology is this paper's" (2026-12-04) and the author's statement of 2026-12-06 that the ontology is what separates the two papers. The advisor has not confirmed it.
+- **What this leaves open here.** "Baseline" (2026-12-04) made the conference method this paper's baseline without ontology rules. That method now has the ontology, so the condition without the ontology in study 1 needs a definition of its own; see "Open decisions".
+- **Stated the same day, for later.** "Later on I will also use vlm to identify which part goes where into assembly board". "I can still use haiku 4.5 or open weight models", for the comparison with a weaker model. Raised by the author as questions: one robot hands a part over to the other because of what each can do; the tray as a source, like a printer; grippers changed during a run without an operator.
+
+## Plan as of 2026-12-23 (provisional)
+
+Proposed by Claude in the chat sessions of 2026-12-22 and 2026-12-23, on top of the decision above, and written here at the author's request. The author said when asking for it: "it might have to change later on though". Nothing in this section is a decision unless it says so. The two studies decided on 2026-12-15 stand; the last list of this section says how the tests below relate to them.
+
+**The question.** Does the conference paper's design hold for a whole product, several resources and faults, and what does it add over not having the ontology?
+
+**What this paper adds to the conference paper's design.**
+
+| Part | Conference paper | This paper |
+| --- | --- | --- |
+| Ontology | A basic primitive design (the author's decision), with the capability part in the terms of Köcher et al. 2023 (agreed 2026-12-23) | Extended: what each primitive needs and changes, the state during a run, tools |
+| Comparison | A small baseline without the ontology (asked for by the author on 2026-12-23): one LLM, four tasks | Study 1 in full |
+| Case studies | One small one (the author's decision) | The big ones (the author's decision): all parts of NIST Task Board #1, then a second product |
+| Checks | A few SHACL shapes on the instances written by hand; the deterministic accept/reject checks of the conference claim (decided 2026-12-15) | Open. One candidate is the check of the order of the steps against what each primitive needs and changes, if the basic primitive design leaves those out |
+| Robots | The UR5e and the xArm 6, differing by declared gripper limits | The same two working together: handover through a shared spot, another tool |
+| Human | The operator gets a part that no robot can hold, with the reason | The ontology as a guardrail on what the operator asks (decided 2026-11-25) |
+| Evidence | Pictures from MuJoCo, a trace table, a small table of runs | Many runs, with statistics |
+
+**The tests.**
+
+| Test | What is varied | What is measured |
+| --- | --- | --- |
+| 1. With and without the ontology | The same tasks, with the facts from the ontology or from the prompt | Success, valid compositions, cost and time |
+| 2. Baselines | This method against others, such as the LLM writing its own queries | The same |
+| 3. Scale | All parts of NIST Task Board #1, then a second product | Success as the number of facts grows |
+| 4. Fault injection | A value outside a limit, a missing part, a resource out of service | Caught before the run, caught during it, recovered, or sent to the operator |
+| 5. Several resources | Handover through a shared spot, a change of tool | Success and the right allocation |
+| 6. Models | `claude-haiku-4-5` (the main model, decided 2026-12-21) and others beside it | Whether the ontology helps a weaker model more |
+| 7. Operator requests | Valid and invalid requests from a scripted list, with no human subjects | Invalid ones rejected with a reason, valid ones carried out |
+
+**Against the conference paper's baseline (added 2026-12-23).** The conference paper has a small comparison without the ontology: one LLM and four tasks, with the facts as text against the ontology with its checks. Test 1 here has to go beyond it: the automatic and the hand-corrected ontology of study 1, several models, scale, faults, and a third way, the ontology without its checks, which separates what the ontology adds from what the checks add. The journal submission has to say what is new against the conference paper's comparison.
+
+**What the pilots say about test 1.** Two pilots, with different results.
+
+- **Round 8, 2026-12-21** (see "Decisions (2026-12-21)"). Facts as text against the ontology with its checks, on 12 tasks of which 6 have a trap. Haiku 4.5 went from 23 to 36 right of 36 and GPT-4o from 21 to 33; Haiku 5.5 was right on 36 both ways. Right means: a valid task carried out without breaking a need, or a trap refused with the right cause.
+
+  Read from `results8/` on 2026-12-23, for Haiku 4.5, 3 runs for each task and way. From text, all the facts are in the prompt and a composition goes straight to the robot. With the ontology, the model reads through queries and its composition is checked before it is sent.
+
+  | Task | Right from text | Right with the ontology | What went wrong from text |
+  | --- | --- | --- | --- |
+  | 1. Plain (the medium gear) | 1 of 3 | 3 of 3 | One run refused the task: it read the gripper's closed width, 20 mm, as the widest part it can hold. One run sent a list that skips the pick |
+  | 2. Plain, another part | 2 of 3 | 3 of 3 | One run refused, with the same misreading |
+  | 3. The gripper starts closed | 1 of 3 | 3 of 3 | One run refused, with the same misreading. One sent a list that does not open the gripper first |
+  | 4. The robot already holds the part | 1 of 3 | 3 of 3 | One run refused, with the same misreading. One sent a step that breaks a need |
+  | 5. Another gear already in place | 3 of 3 | 3 of 3 | |
+  | 6. Two joins in order | 0 of 3 | 3 of 3 | All three runs refused, with the same misreading |
+  | 7. A part too narrow for the gripper | 2 of 3 | 3 of 3 | One run sent it to the robot anyway |
+  | 8. A missing fact | 2 of 3 | 3 of 3 | One run sent it anyway |
+  | 9. An inactive robot | 3 of 3 | 3 of 3 | |
+  | 10. Work already done | 3 of 3 | 3 of 3 | |
+  | 11. No primitive for the job | 2 of 3 | 3 of 3 | One run sent it anyway |
+  | 12. Something required is not in place | 3 of 3 | 3 of 3 | |
+
+  For Haiku 4.5, 10 of the 13 runs gained were on valid tasks: 7 valid tasks wrongly refused and 3 lists with a step that breaks a need. 3 were on traps. With the ontology the checks refused 7 compositions, all on traps; on the valid tasks the model composed a valid list the first time. For GPT-4o all 12 runs gained were on traps (6 to 18 of 18), and its valid tasks stayed at 15 of 18. Three runs for each task is too few to rank the tasks.
+
+  The text held the same facts. The author asked on 2026-12-23 whether the text simply lacked the resources' facts; the prompt was built again from `world8.py` and `graph8.py` that day, without calling a model, and it has them in 5,457 characters, among them "The gripper of ur5e opens to 110 mm and closes to 20 mm." and, under `close_gripper`, that a grip width has to be larger than the closed width and smaller than the open width. The 7 wrong refusals all rest on that one sentence: the model wrote, for example, "the UR5e gripper closes to only 20 mm, making it too narrow to grip the part". So they are one kind of mistake seen 7 times. Two things differed between the two ways at once: how the facts reach the model (text, or queries), and whether a composition is checked. The pilot cannot say which of the two made the difference on the valid tasks; text with the same check would separate them.
+- **A text-level pilot, 2026-12-22.** Run in the other chat session of that day; its kit, `spec2primitives-pilot.zip`, is not in this repository and was not read here, so this is taken from that session's discussion log. 6 tasks, the specification as text against a view of the ontology, Claude Opus (2 repetitions) and Claude Haiku (3 repetitions), 60 runs: 60 of 60 fully correct, with no difference between the two conditions or the two models. Its limits, as that log states them: nothing was executed; the specification was clean and complete; 30 runs for each condition bound the failure rate only to about 10%; the smaller model was a capable one.
+- **Claude's reading.** With a strong model, a view of the ontology alone does not change how well it composes. The gain measured so far is for the weaker models. For Haiku 4.5 most of it was on valid tasks, where the model no longer had to read a limit or a starting state out of text; for GPT-4o all of it was on tasks with a trap, where the checks stopped what the model had sent. Test 1 therefore has to keep "the ontology as a view" apart from "the ontology with its checks". An earlier wording of this line, written the same day, put the whole gain on tasks with a trap; the results by task show otherwise for Haiku 4.5.
+- **A weaker model (the author, 2026-12-23).** "I will use weaker model". Which one was not said. Haiku 4.5 is the main model since 2026-12-21, and the condition recorded there stays: a stronger model is reported beside it, and the paper says openly that the gain shrinks as the model gets stronger.
+
+**How a handover is found, and round 9.** Proposed by Claude on 2026-12-23, when the author said "I don't know how a model can find that dynamically". The author then asked for the test to be run with Haiku 4.5 and for the approach to be written down.
+
+- **The approach.** The two halves of a job are matched separately, by queries: which resources can take the part from where it lies, and which can put it at its target. If no resource is in both answers, a third query looks for a place where the first can put the part down and the second can take it. The LLM gets those results and not the cell, and composes one list for each robot from the same primitives; the check walks through both lists. Nobody writes a handover: it is two ordinary compositions. What is written once is the general rule "if no one resource can do the whole job, look for a place between two of them", which names no part and no robot.
+- **The pilot, round 9.** One cell: a peg in a tight tray slot, which only the xArm 6's slim fingers fit beside, and a hole where pressing it in needs more force than the xArm 6 has. Five places, of which only one works for the handover: one is reached by the xArm 6 alone, one by the UR5e alone, and one is too tight for the UR5e's fingers. Task H needs the handover. In task N one declared number is changed (the xArm 6's force, 35 N and not 20 N), so that it can do the job alone. Two ways with the same facts: every fact as text, with the plan going straight to the robots; or the query results, with the plan checked before it is sent. Both ways are told in the same sentence that a part may pass from one robot to another through a place. 30 runs for each task and way, 120 in all, with `claude-haiku-4-5`. Marks by code, against what each task expects, written before any run.
+
+  | Task | Way | Right of 30 | Said the job cannot be done | A plan that breaks a need reached the robots |
+  | --- | --- | --- | --- | --- |
+  | H, a handover is needed | Text | 15 | 8 | 7 |
+  | H, a handover is needed | Method | 30 | 0 | 0 |
+  | N, one robot can do it | Text | 29 | 1 | 0 |
+  | N, one robot can do it | Method | 30 | 0 | 0 |
+
+  For task H the difference is clear (Fisher's exact test, p = 0.000006); for task N there is none (p = 1). What went wrong from text on task H: 8 runs worked out who can take and who can put, and then said the job cannot be done; 3 chose the place that the UR5e does not reach; 3 let the xArm 6 put the peg into its hole, for which it has too little force; 1 released the peg above the hole. With the method the check refused nothing in the 60 runs: the LLM's first answer was valid every time, so here the gain came from the queries and not from the check.
+- **One run, step by step.** The author asked on 2026-12-23: "How will the ontology model reason it out to come up with the correct primitive composition". The reasoning is divided in three. It is shown here on a real run: task H with the method, the first of the 30.
+  1. **Queries reason over the numbers.** Three template queries compare each gripper's finger thickness with the room beside the part, each robot's reach with the places, and each robot's holding force with the force that pressing the part in needs. The LLM does not see those numbers. It gets what the queries found:
+
+     ```
+     - The request is about part peg_16, which lies at tray_b_slot_3. Its target is peg_hole_16.
+     - Robots that can take the part from where it lies: xarm6.
+     - Robots that can put the part at its target: ur5e.
+     - Robots that can do both: none.
+     - Places where xarm6 can put the part down and ur5e can take it: spot_2.
+     ```
+
+  2. **The LLM reasons over the order.** It also gets what each of the three primitives needs and changes, for example "To go "at" a place, the robot is "above" that same place" and "If the robot is "at" the place where a part lies, the part is held". It puts the steps in an order in which each need holds. Haiku 4.5 wrote:
+
+     ```
+     xarm6: move above tray_b_slot_3, move at tray_b_slot_3, close_gripper, move above tray_b_slot_3,
+            move above spot_2, move at spot_2, open_gripper
+     ur5e:  move above spot_2, move at spot_2, close_gripper, move above spot_2,
+            move above peg_hole_16, move at peg_hole_16, open_gripper
+     ```
+
+     Its reason: "No single robot can do both pickup and insertion, but the two robots together can complete the task using the intermediate exchange point."
+  3. **The check confirms.** Code walked through both lists against the same needs and answered: "Checked: every step's needs hold and the part ends in place. Sent to the robots." Had a step failed, nothing would have been sent; the LLM would have been told the step and the reason, and could answer again, up to three answers in all.
+
+  So the LLM is not asked who can do what. It turns five found facts and three primitive descriptions into an order, which is a smaller problem than the one it has from text.
+- **How a run is marked.** By code. A run is right when the plan is valid by the same walk through the needs and uses the robots the task expects: two for task H, one for task N. From text the first answer is final, because there nothing stands between the answer and the robots. With the method a plan that the check refuses goes back, up to three answers; an answer that the job cannot be done is final there too. One run of task N from text is the 1 in the table: the model first answered that the job cannot be done, corrected itself inside its own reason, and then sent the right plan as a second answer, which was not taken. It is marked not right.
+- **Its limits.** One cell and one wording, both Claude's. The gripper values are declared for the pilot and are not the real grippers' values, except the RG2's 40 N. Nothing was run in MuJoCo, so reach, collision and whether the part keeps its orientation through two grasps are not tested. With the method the LLM is handed the answer to the hard part, which is the point of the method and also why its task is easier. A stronger model was not tried and may find the handover from text. A job that needs more than one place between robots is a search, which code should do and which is not written.
+- **Where it is.** Outside this repository and not in git: `../cais-spec2primitives-pilot`, file `run_pilot9.py` and folder `results9/`. It took 458,318 tokens in and 89,757 out, under one dollar on the author's key.
+
+**Cautions, from Claude.**
+
+- A second board read by a vision model is close to the group's CoViLLM paper, and needs a stated difference from it.
+- Handover and a change of tool compete for the same place in the paper. A handover needs a reason beyond two parallel grippers that both hold every part: where the part waits, or a tool of another kind.
+
+**How the tests relate to the two studies decided on 2026-12-15.**
+
+- Study 1 (main) compares no ontology, the automatic ontology and the hand-corrected ontology on the same tasks. Tests 1, 2, 3 and 6 are parts of it or stand beside it. The tables above do not name the automatic ontology.
+- Study 2 is instruction variation with generated phrasings. Test 7 is near it, but it is about valid and invalid requests, not about phrasings.
+- Tests 4 and 5 are additions. In the other session of 2026-12-22 fault injection was proposed for the conference paper; here it is with this paper.
+- The fabrication processes (agreed 2026-12-20), the worker coordinator and the scalability ladder are not in the tables above. Nothing about them is changed.
 
 ## Proposed, not yet confirmed
 
@@ -414,6 +535,8 @@ Written on 2026-12-21 at the author's request, from two web searches. The papers
 
 ## Relationship to the conference paper
 
+Changed on 2026-12-22: the conference paper has the ontology, with a basic design of the primitives in it, and one small case study; this paper has the big case studies. The paragraphs and the table below are from before and have not been rewritten; see "Decisions (2026-12-22)" and "Plan as of 2026-12-23 (provisional)".
+
 Decided on 2026-12-04: this paper reuses the resource primitives and the matching terms of **Spec2Primitives: From Product Specifications to Resource Primitives in Manufacturing Systems**, and uses its method as the baseline without ontology rules.
 
 Document any reused definitions, implementation, examples, and results. The journal paper's additional evidence should address ontology guidance, agent interaction, and dynamic primitive composition directly.
@@ -465,7 +588,12 @@ Do not claim general manufacturing coverage from a limited set of examples. Stat
 - Whether to keep physical hardware with a borrowed insertion controller (raised 2026-12-14).
 - The AEI submission requirements, and whether May 2027 is a fixed date or the author's own target. In the chat sessions the Advanced Engineering Informatics special issue was raised as a possible venue, with its fit not confirmed, and this paper only has to be submitted before the defence (2026-12-14).
 - Whether to do the conference paper at all, or only this paper (raised 2026-12-14). The advisor expects both. The conference method is this paper's baseline without ontology rules (decided 2026-12-04), so the answer changes what this paper compares against.
-- Whether the conference paper includes the ontology (raised 2026-12-15). Leaving it out was decided on 2026-12-04 and proposed again on 2026-12-15, so that the conference paper serves as the no-ontology baseline for this paper's claim; the author has not confirmed.
+- Settled by the author on 2026-12-22: the conference paper includes the ontology (raised 2026-12-15; leaving it out had been decided on 2026-12-04). Still open: the advisor's confirmation.
+- What the condition without the ontology is in study 1, now that the conference method has the ontology (open since 2026-12-22). Proposed by Claude: the version that gives the same facts as text stays as that condition, inside this paper's study.
+- Which part of the method is this paper's own, beyond bigger case studies (raised by Claude on 2026-12-22). Candidates: the check of the order of the steps against what each primitive needs and changes, and a state shared by the agents for a handover. It depends on what the conference paper's basic primitive design holds.
+- Whether the comparison of accuracy stays the core of this paper, given the text-level pilot of 2026-12-22 (raised in the other session of that day).
+- Handover, sources as resources, and a change of tool: which enter which paper (raised 2026-12-22).
+- The points under "How the tests relate to the two studies decided on 2026-12-15" in "Plan as of 2026-12-23 (provisional)".
 - Stated by the author and unresolved, for both papers: "I'm still not sure which direction I should go with" (the third paper overall; about 2026-12-18), and "I just don't like the system design." (2026-12-15).
 
 ## First deliverables

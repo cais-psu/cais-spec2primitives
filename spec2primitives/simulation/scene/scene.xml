@@ -7,9 +7,10 @@
   <option integrator="implicitfast"/>
 
   <asset>
-    <model name="table" file="models/table.xml"/>
-    <model name="ur5e" file="../resources/robot/ur5e/mujoco_model.xml"/>
-    <model name="xarm6" file="../resources/robot/xarm6/mujoco_model.xml"/>
+    <model name="table" file="table.xml"/>
+    <model name="ur5e" file="../../resources/robot/ur5e/simulation/mujoco_model.xml"/>
+    <model name="xarm6" file="../../resources/robot/xarm6/simulation/mujoco_model.xml"/>
+    <model name="nist_task_board_1" file="../../products/nist_task_board_1/simulation/mujoco_model.xml"/>
   </asset>
   <worldbody>
     <geom name="floor" type="plane" size="2 2 0.1"/>  <!-- 4 m by 4 m, at height 0 -->
@@ -30,6 +31,11 @@
     <!-- The xArm 6 with its xArm Gripper, on table 2, placed the same way. -->
     <frame pos="0 -0.50 1.021" euler="0 0 180">
       <attach model="xarm6" body="link_base" prefix="xarm6_"/>
+    </frame>
+
+    <!-- The product's base, where the product is made: in the middle, where the two tables touch, on their tops (1.015 m). -->
+    <frame pos="0 0 1.015">
+      <attach model="nist_task_board_1" body="base" prefix="nist_task_board_1_"/>
     </frame>
   </worldbody>
 

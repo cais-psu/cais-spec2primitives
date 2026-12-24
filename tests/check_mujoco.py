@@ -11,6 +11,7 @@ The model is compared with the facts in the UR5e's primitives.json:
    and six ties make the six finger joints follow the first, finger_width
 7. each joint of the arm has a motor (code step 42), which has its joint's name
 8. the gripper has one motor (code step 43), on the joint that most of its other joints follow
+9. tool0 has the mark "controlled_point" (code step 45), which the simulation moves along x, y and z
 
 Run from the repository folder:  .venv/bin/python -m tests.check_mujoco
 It makes no LLM call.
@@ -29,7 +30,7 @@ ROBOT = Path("spec2primitives/resources/robot/ur5e")
 
 def check():
     facts = json.loads((ROBOT / "primitives.json").read_text())["facts"]
-    model = mujoco.MjModel.from_xml_path(str(ROBOT / "mujoco_model.xml"))  # the robot: its links, joints and meshes
+    model = mujoco.MjModel.from_xml_path(str(ROBOT / "simulation" / "mujoco_model.xml"))  # the robot: its links, joints and meshes
     data = mujoco.MjData(model)     # the state: the joint angles, where each link is, the time
     mujoco.mj_forward(model, data)  # work out where each link is, without letting time pass
 
@@ -67,6 +68,8 @@ def check():
         "7. each joint of the arm has a motor": all(motor.name == joint.name and motor.trnid[0] == joint.id for motor, joint in zip(motors, joints)),
         "8. the gripper has one motor, on rg2_finger_joint": len(motors) == 7 and motors[6].name == "rg2_finger_joint"
         and motors[6].trnid[0] == model.joint("rg2_finger_joint").id,
+        "9. tool0 has the mark controlled_point": model.nsite == 1
+        and model.body(model.site("controlled_point").bodyid[0]).name == "tool0",
     }
     for name, passed in results.items():
         print("passed" if passed else "FAILED", "-", name)
